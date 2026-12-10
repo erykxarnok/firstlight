@@ -1,33 +1,63 @@
 # Firstlight
 
-A cinematic release page for a short film or a music release. Key art, trailer, synopsis, credits and every place to listen or watch sit on one quiet, editorial page, and all of it comes from a single config file.
+**Drop your next release.** Firstlight turns a new song or short film into one clean, shareable page: cover art, the video, every place to listen or watch, and the credits.
 
-The repository ships with a sample release, *All the Blue Hills*, a fictional short film. The page labels it as a sample throughout.
+It has three screens:
+
+- **Home** (`/`) is a poster that introduces the idea, with links to the Studio and a sample release.
+- **Studio** (`/studio`) is a form for the release's details. **Publish & Get URL** gives you a link to the finished page.
+- **Release page** (`/r/<slug>`) is the public page that people see.
+
+There is no database and no sign-in. A published page travels inside its own link (see [How release links work](#how-release-links-work)), so the app deploys as a static site and every link works on any device.
 
 <p>
-  <img src="docs/desktop.jpg" alt="Desktop view: the title All the Blue Hills in large serif type beside a tall photograph of misty mountain ridges at dawn." width="72%">
-  <img src="docs/mobile.jpg" alt="Mobile view: the same title and byline set over the mountain photograph." width="25%">
+  <img src="docs/home.jpg" alt="Home: a rounded poster card on a sage background with the headline Drop Your Next Release, a lime and forest-green vinyl illustration and an Open Studio button." width="100%">
+</p>
+<p>
+  <img src="docs/studio.jpg" alt="Studio: form cards for cover artwork with an uploaded image preview, a YouTube link marked Valid YouTube ID, and production credits." width="66%">
+  <img src="docs/release.jpg" alt="Release page on a phone: mountain-ridge cover photo, Short Film and Sample badges, the title All the Blue Hills and the director Maren Holt." width="31%">
 </p>
 
-## What's on the page
+## Features
 
-- **Hero.** Full-height key art, release type, title, director or artist, release date and logline, with calls to action for the trailer and the streaming links.
-- **Trailer.** A responsive 16:9 YouTube player. Until someone presses play, the page shows a poster built from the key art. YouTube's player only loads on that press, through the privacy-enhanced `youtube-nocookie.com` domain.
-- **About.** An editorial synopsis, release information, a pull quote and a short biography.
-- **Credits.** Role and name pairs set like end titles, plus a condensed poster-style billing block.
-- **Listen & Watch.** Spotify, Apple Music, YouTube, Instagram and the official website, each marked with a "Demo link" tag until a real URL is set.
-- **Footer.** Wordmark, closing line, social links and copyright.
-- **Share button.** It opens the device's share sheet where one exists (most phones). Otherwise it copies the link and confirms on screen and to screen readers.
-- **Search and social previews.** The Open Graph card, favicon and app icons, `robots.txt`, `sitemap.xml` and schema.org data are all generated from the same content.
+**Studio**
+
+- Choose a format, Music Release or Short Film. It sets the page's labels, such as "Official Video" or "Official Screening".
+- Enter a title, artist or director, release date and description. Title and artist are required; a missing one is flagged on the field and the cursor jumps to it.
+- Add cover artwork in one of four ways:
+  - upload a file;
+  - drag one onto the box;
+  - paste an image address;
+  - press **Use YouTube Cover** to use the video's thumbnail.
+
+  Uploads are scaled down in the browser before they are stored.
+- Paste a YouTube link in any common form (`watch?v=`, `youtu.be/`, `shorts/`, `embed/`, or the bare 11-character ID). A badge confirms when the video ID is recognised.
+- Add or remove production credits. Rows without both a role and a name are left out.
+- Add links for Spotify, Apple Music, YouTube, Instagram and X or an official website. Bare domains get `https://`; anything that isn't a web address is flagged.
+- See a live preview of the page's address as you type the title.
+- **Fill Sample** fills in a complete example release.
+- **Publish & Get URL** opens a "Your Release Page Is Live" dialog with **Copy Link**, **Open Release Page** and **Edit Details**. The form keeps its values, so you can change something and publish again.
+
+**Release page**
+
+- Cover, format badge, date, title, artist and description.
+- A responsive YouTube player, using the privacy-enhanced `youtube-nocookie.com` embed. It loads lazily.
+- **Listen & Watch**: one row per link. Each opens in a new tab.
+- **Production Credits**.
+- **Share**: opens the device's share sheet where there is one, and otherwise copies the link and confirms with a toast.
+
+**Sample content is always labelled.** The built-in sample and anything made with **Fill Sample** show a "Sample" badge, a note under the placeholder video and a "Demo" tag on every link. A link to a platform's home page (for example `https://open.spotify.com`) also gets the "Demo" tag on any release, so a placeholder is never mistaken for the real thing.
+
+**Search and social.** The home page and Studio share a generated Open Graph card in the site's colours. The sample release page uses its cover art as the card and adds schema.org data. The app also generates the favicon and app icons, `robots.txt` and `sitemap.xml`. Pages made in the Studio are marked `noindex`.
 
 ## Built with
 
-- [Next.js 16](https://nextjs.org) (App Router, Turbopack, statically prerendered)
+- [Next.js 16](https://nextjs.org) (App Router, Turbopack, Cache Components)
 - React 19 and TypeScript
 - [Tailwind CSS 4](https://tailwindcss.com)
 - [Lucide](https://lucide.dev) icons
 - YouTube's privacy-enhanced embed
-- Newsreader and Archivo, loaded through `next/font`
+- Plus Jakarta Sans and Space Grotesk, loaded through `next/font`
 
 There are no other runtime dependencies.
 
@@ -49,67 +79,89 @@ Open [http://localhost:3000](http://localhost:3000). The page reloads as you edi
 | `npm start` | Serves the production build (run `npm run build` first) |
 | `npm run lint` | ESLint, with the Next.js and accessibility rules |
 
-## Customising the release
+## How release links work
 
-Everything the page says lives in **[`content/release.ts`](content/release.ts)**. Change a value there and every section updates together, along with the page metadata, the share text and the social card. [`content/types.ts`](content/types.ts) documents each field.
+Firstlight has no server-side storage. When you publish, the Studio does three things:
+
+1. It cleans the release data: it trims text, checks the YouTube ID and keeps only `http(s)` links and images.
+2. It encodes the data as base64url JSON in the link's fragment: `/r/midnight-echoes#r=eyJzbHVnIjoi…`.
+3. It saves a copy in the browser's `localStorage`.
+
+The part after `#` never reaches a server. The release page decodes it in the visitor's browser and cleans it again before showing it, so a hand-made link cannot inject markup or `javascript:` URLs. If a link arrives without its data, the page uses the copy saved in that browser. With neither, it explains what is missing.
+
+Two things follow from this design:
+
+- **Uploaded covers stay on your device.** An uploaded image is too large to carry in a link, so other people see the page without it; the publish dialog says so. To share a cover, paste an image address or use the YouTube thumbnail.
+- **Links are long.** They contain the whole page. Use a link shortener if you need a short one.
+
+To store releases on a server instead, replace `releasePath`, `storeRelease` and `readStoredReleases` in [`lib/release.ts`](lib/release.ts) with calls to your own API.
+
+## Customising
+
+### The sample release
+
+The page at `/r/all-the-blue-hills` comes from **[`content/release.ts`](content/release.ts)**. It is rendered on the server with full metadata, and the home page's **Sample Release** button links to it. [`content/types.ts`](content/types.ts) documents each field.
 
 | Field | What it controls |
 | --- | --- |
-| `type` | `"film"` or `"music"`. Switches labels such as "Short Film" or "Music Release", "A film by" or "Music by", and "Official Trailer" or "Official Video", as well as the metadata type. |
-| `title`, `titleEmphasis` | The title. Any phrase in `titleEmphasis` is set in italics; if it ends the title, it starts a new line in the hero. |
-| `creator` | The director or artist: name, role and a short bio. |
-| `releaseDate` | An ISO date (`YYYY-MM-DD`). It is shown as "27 November 2026". |
-| `logline` | One or two sentences of plain text. Used in the hero, the meta description and the share text. |
-| `synopsis`, `quote`, `facts` | The About section. Facts marked `featured: true` also appear in the hero. |
-| `artwork` | The key art: `src`, `alt` text, an optional crop `focus` and an optional photo `credit`. |
-| `video` | The YouTube ID, the player's accessible title and an optional caption. |
+| `slug` | The page address, `/r/<slug>`. |
+| `type` | `"film"` or `"music"`. Switches labels such as "Short Film" or "Music Release" and "Official Screening" or "Official Video", plus the metadata type. |
+| `title`, `artist`, `releaseDate`, `description` | The text on the page. `releaseDate` is free text, for example `"27 November 2026"`. |
+| `artworkUrl`, `artworkAlt`, `artworkCredit` | The cover: a file in `public/` (for example `/artwork/ridgelines.jpg`) or an `https` URL, its alt text, and an optional photo credit shown under it. |
+| `youtubeId`, `videoTitle`, `videoNote` | The 11-character YouTube ID (from `watch?v=WhWc3b3KhnY`, it is `WhWc3b3KhnY`), the player's accessible name and an optional caption. The video's owner must allow embedding. |
 | `credits` | Role and name pairs, in billing order. |
-| `links` | Streaming and social destinations. |
-| `studio` | Brand name, legal name for the copyright line, and the closing line. |
-| `isSample` | Shows the "Sample release" labels and notices. Set it to `false` for a real launch. |
+| `links` | `spotify`, `apple`, `youtube`, `instagram`, `website`. Leave one out to hide its row. |
+| `sample` | Shows the "Sample" badge and tags every link "Demo". Set it to `false` for a real release. |
 
-### Text
+Covers in `public/` go through `next/image`. A hosted cover is shown as is; to optimise hosted images too, add their host to `images.remotePatterns` in [`next.config.ts`](next.config.ts).
 
-In the synopsis, the bio, the quote and the Listen intro, `*asterisks*` set a phrase in italics, for example the title of another film.
+### Fill Sample
 
-### Artwork
-
-Put the image in `public/` (for example `public/artwork/key-art.jpg`) and set `src: "/artwork/key-art.jpg"`. A tall portrait image works best: it fills the hero on desktop and is cropped to fit on smaller screens. `focus` is a CSS `object-position` value, such as `"50% 40%"`, that keeps the important part of the image in frame.
-
-You can also use a hosted image: an `https` URL whose host is listed in `images.remotePatterns` in [`next.config.ts`](next.config.ts). `images.unsplash.com` is already allowed.
-
-The social card is drawn from the same artwork at build time. Use a `.jpg` or `.png` file for it.
-
-### Video
-
-The ID is the 11 characters after `v=` in a YouTube link: for `https://www.youtube.com/watch?v=WhWc3b3KhnY`, it is `WhWc3b3KhnY`. Set `YOUTUBE_ID` at the top of `content/release.ts`, describe the video in `video.title` for screen-reader users, and remove `video.note` once the real trailer is live. The video's owner must allow embedding.
-
-### Links
-
-Each link has a platform name, a short description, an action word ("Listen", "Watch", "Follow") and an `href`. While a link carries `demo: true`, it shows a "Demo link" tag and the section explains where it leads. Replace the URL and delete `demo: true` once the release is live. The sample links point to each platform's home page and to the placeholder video, so none of them pretends to be a real release.
+What **Fill Sample** puts in the Studio is in [`content/studio-sample.ts`](content/studio-sample.ts).
 
 ### Look and feel
 
-Colours, easing and animations are design tokens in the `@theme` block of [`app/globals.css`](app/globals.css). There is one accent colour, `--color-accent`, sampled from the dawn in the key art. The typefaces are set in [`app/layout.tsx`](app/layout.tsx).
+Colours, radii, shadows and animations are design tokens in the `@theme` block of [`app/globals.css`](app/globals.css):
+
+- sage `#d4e4c8`
+- stone `#ecece6`
+- forest `#132215`
+- lime `#b8ff1a`
+
+Shared pieces are small CSS classes in the same file:
+
+- `.sheet`, `.sub-card`
+- `.btn-primary`, `.btn-pill`
+- `.input-ctrl`, `.link-row`
+
+The typefaces are set in [`app/layout.tsx`](app/layout.tsx).
 
 ## Project structure
 
 ```
 app/
-  layout.tsx            Fonts, metadata and viewport
-  page.tsx              The release page and its structured data
-  globals.css           Design tokens and base styles
-  opengraph-image.tsx   1200×630 social card, generated at build time
-  not-found.tsx         404 page
-  icon.svg, favicon.ico, apple-icon.png
-  robots.ts, sitemap.ts
-components/             One file per section, plus small shared pieces
+  page.tsx                Home poster
+  studio/page.tsx         Studio
+  r/[slug]/page.tsx       Release pages: the sample is prerendered, others read their link
+  layout.tsx              Fonts, metadata, background lines
+  globals.css             Design tokens and shared classes
+  opengraph-image.tsx     1200×630 social card, generated at build time
+  not-found.tsx           404 page
+  icon.svg, favicon.ico, apple-icon.png, robots.ts, sitemap.ts
+components/
+  studio/                 Studio form and publish dialog
+  release-view.tsx        The release page layout
+  stored-release.tsx      Reads a Studio release from its link or this browser
+  share-button.tsx, toast.tsx, cover-image.tsx, poster-visual.tsx, …
 content/
-  release.ts            ← all of the page's content
-  types.ts              What each field means
-lib/release.ts          Date formatting, URLs, labels per release type
-public/artwork/         Key art
-assets/fonts/           Fonts for the social card (SIL Open Font License)
+  release.ts              ← the sample release
+  studio-sample.ts        ← what Fill Sample fills in
+  types.ts                What each field means
+lib/
+  release.ts              Slugs, YouTube parsing, link checks, encoding, storage
+  image.ts, clipboard.ts
+public/artwork/           Sample cover
+assets/fonts/             Fonts for the social card (SIL Open Font License)
 ```
 
 ## Deploying to Vercel
@@ -120,21 +172,26 @@ assets/fonts/           Fonts for the social card (SIL Open Font License)
 
 To deploy from the command line instead, run `npx vercel` for a preview and `npx vercel --prod` for production.
 
-On Vercel, the page uses the project's production domain for canonical links and social cards. When hosting elsewhere, set `NEXT_PUBLIC_SITE_URL` to the site's address, for example `https://www.example.com`.
+On Vercel, the site uses the project's production domain for canonical links, the sitemap and social cards. When hosting elsewhere, set `NEXT_PUBLIC_SITE_URL` to the site's address, for example `https://www.example.com`.
 
-## Accessibility and performance
+## Accessibility
 
-- **Structure.** Semantic landmarks and a single `h1`, with a skip link and a visible focus ring on every control.
-- **Mobile menu.** A native `<dialog>`, which traps focus, closes on Escape and returns focus to the menu button.
-- **Contrast.** Text meets WCAG AA contrast, including text laid over the artwork.
-- **Motion.** Animation is subtle and switches off under `prefers-reduced-motion`.
-- **Images.** The hero image is optimised by `next/image` and preloaded.
-- **Video.** The page loads no YouTube scripts until someone presses play.
-- **Rendering.** The whole page is static HTML.
+- **Structure.** Semantic landmarks, one `h1` per page, and section headings for the form cards and release sections.
+- **Keyboard.** Every control works from the keyboard and shows a visible focus ring.
+- **Publish dialog.** It is a native `<dialog>`: it keeps focus inside, closes on Escape and returns focus when it closes.
+- **Form.** Required fields and errors use `required`, `aria-invalid` and `aria-describedby`, and the cursor moves to the first problem.
+- **Format toggle.** It uses `aria-pressed`. Credit inputs have their own labels.
+- **Announcements.** Toasts and the "Valid YouTube ID" badge are announced through live regions.
+- **Contrast.** Text meets WCAG AA contrast.
+- **Motion.** Motion is limited to short fades and lifts, and switches off under `prefers-reduced-motion`.
 
 ## Sample content and credits
 
-- **Release.** *All the Blue Hills*, its people and its streaming links are fictional sample content.
-- **Key art.** A sample photograph via [Unsplash](https://unsplash.com), used under the [Unsplash License](https://unsplash.com/license).
-- **Placeholder trailer.** [*Spring*](https://www.youtube.com/watch?v=WhWc3b3KhnY), an open movie by Blender Studio, embedded from YouTube.
-- **Typefaces.** [Newsreader](https://github.com/productiontype/Newsreader) by Production Type and [Archivo](https://github.com/Omnibus-Type/Archivo) by Omnibus-Type, both under the SIL Open Font License 1.1.
+- **Releases.** *All the Blue Hills*, *Midnight Echoes* and their people are fictional. Their streaming links point to each platform's home page and are tagged "Demo".
+- **Sample cover photographs.** Via [Unsplash](https://unsplash.com), used under the [Unsplash License](https://unsplash.com/license).
+- **Placeholder videos.**
+  - [*Spring*](https://www.youtube.com/watch?v=WhWc3b3KhnY), an open movie by Blender Studio, on the sample release.
+  - [DEAF KEV – Invincible](https://www.youtube.com/watch?v=J2X5mJ3HDYE), a copyright-free track from NoCopyrightSounds, in Fill Sample.
+
+  Both are embedded from YouTube.
+- **Typefaces.** [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) and [Space Grotesk](https://github.com/floriankarsten/space-grotesk), both under the SIL Open Font License 1.1.

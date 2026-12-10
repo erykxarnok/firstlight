@@ -1,70 +1,54 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Newsreader } from "next/font/google";
-import { release } from "@/content/release";
-import { getHeadline, getSiteUrl } from "@/lib/release";
+import { Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
+import { BackgroundLines } from "@/components/background-lines";
+import { getSiteUrl, SITE_NAME } from "@/lib/release";
 import "./globals.css";
 
-const serif = Newsreader({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  style: ["normal", "italic"],
-  axes: ["opsz"],
-  variable: "--font-newsreader",
+  variable: "--font-jakarta",
   display: "swap",
 });
 
-const sans = Archivo({
+const grotesk = Space_Grotesk({
   subsets: ["latin"],
-  axes: ["wdth"],
-  variable: "--font-archivo",
+  weight: ["500", "600", "700"],
+  variable: "--font-grotesk",
   display: "swap",
 });
 
-const headline = getHeadline(release);
-const title = `${headline} | ${release.studio.name}`;
+const description = "One clean link for your new song or short film.";
 
 export const metadata: Metadata = {
   metadataBase: getSiteUrl(),
-  title,
-  description: release.logline,
-  applicationName: release.studio.name,
-  authors: [{ name: release.studio.legalName }],
-  alternates: { canonical: "/" },
-  openGraph:
-    release.type === "film"
-      ? {
-          type: "video.movie",
-          title: headline,
-          description: release.logline,
-          url: "/",
-          siteName: release.studio.name,
-          locale: "en_GB",
-          releaseDate: release.releaseDate,
-          directors: [release.creator.name],
-        }
-      : {
-          type: "music.song",
-          title: headline,
-          description: release.logline,
-          url: "/",
-          siteName: release.studio.name,
-          locale: "en_GB",
-        },
-  twitter: {
-    card: "summary_large_image",
-    title: headline,
-    description: release.logline,
+  title: {
+    default: `${SITE_NAME} — Drop Your Next Release`,
+    template: `%s | ${SITE_NAME}`,
   },
+  description,
+  applicationName: SITE_NAME,
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    title: `${SITE_NAME} — Drop Your Next Release`,
+    description,
+    locale: "en_GB",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0c0b0a",
-  colorScheme: "dark",
+  themeColor: "#d4e4c8",
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${serif.variable} ${sans.variable}`}>
-      <body>{children}</body>
+    <html lang="en" className={`${jakarta.variable} ${grotesk.variable}`}>
+      <body>
+        <BackgroundLines />
+        <div className="relative z-10">{children}</div>
+      </body>
     </html>
   );
 }
