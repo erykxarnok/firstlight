@@ -1,47 +1,43 @@
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Wordmark } from "@/components/wordmark";
-import { release } from "@/content/release";
+import { SiteFooter } from "@/components/site-footer";
+import { sampleRelease } from "@/content/release";
 
 export const metadata: Metadata = {
-  title: `Page not found | ${release.studio.name}`,
+  title: "Page not found",
 };
 
 export default function NotFound() {
-  const { studio } = release;
-
   return (
-    <main className="shell flex min-h-svh flex-col py-6 sm:py-8">
-      <Link
-        href="/"
-        aria-label={`${studio.name} — back to the release`}
-        className="-m-2 self-start p-2 text-[0.8125rem] text-bone md:text-sm"
-      >
-        <Wordmark name={studio.name} />
-      </Link>
-
-      <div className="my-auto max-w-4xl py-24">
-        <p className="caps text-accent">Error 404</p>
-        <h1 className="mt-6 font-serif text-[clamp(3rem,1.6rem+5.5vw,7rem)] leading-[0.92] font-light tracking-[-0.028em] text-balance text-bone">
-          This page was never <em className="italic">released.</em>
-        </h1>
-        <p className="mt-8 max-w-md text-pretty text-muted">
-          The link may be mistyped, or the page has moved. Everything about the release lives on
-          one page.
-        </p>
-        <Link
-          href="/"
-          className="caps group mt-10 inline-flex h-12 items-center gap-3 bg-bone px-6 text-ink transition-colors duration-300 hover:bg-accent"
-        >
-          <ArrowLeft
-            aria-hidden="true"
-            className="size-4 transition-transform duration-300 group-hover:-translate-x-0.5"
-            strokeWidth={1.75}
-          />
-          Back to {release.title}
+    <div className="mx-auto max-w-170 animate-page-in px-4 pt-6 pb-14">
+      <header className="mb-4">
+        <Link href="/" className="btn-pill">
+          <ArrowLeft aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={2.25} />
+          Home
         </Link>
-      </div>
-    </main>
+      </header>
+      <main className="sheet p-7 sm:p-10">
+        <p className="badge bg-lime">Error 404</p>
+        <h1 className="mt-5 text-[40px] leading-[0.98] font-extrabold tracking-[-0.04em] text-balance sm:text-[52px]">
+          This page was never released.
+        </h1>
+        <p className="mt-4 max-w-md text-[15px] leading-[1.6] font-medium text-ink-soft">
+          The link may be mistyped, or the page has moved.
+        </p>
+        <div className="mt-7 flex flex-wrap gap-2">
+          <Link href="/" className="btn-pill btn-pill-dark">
+            Back to home
+          </Link>
+          <Link href="/studio" className="btn-pill">
+            Open Studio
+          </Link>
+          <Link href={`/r/${sampleRelease.slug}`} className="btn-pill">
+            See the sample
+          </Link>
+        </div>
+      </main>
+      <SiteFooter />
+    </div>
   );
 }
