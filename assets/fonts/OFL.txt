@@ -1,8 +1,8 @@
-Newsreader-Light.ttf, Newsreader-LightItalic.ttf:
-Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)
+plus-jakarta-sans-latin-500-normal.woff, plus-jakarta-sans-latin-800-normal.woff:
+Copyright 2020 The Plus Jakarta Sans Project Authors (https://github.com/tokotype/PlusJakartaSans)
 
-Archivo-Medium.ttf, Archivo-ExpandedSemiBold.ttf:
-Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
+space-grotesk-latin-600-normal.woff:
+Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
