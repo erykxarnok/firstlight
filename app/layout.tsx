@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
+import { Instrument_Serif, Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
 import { BackgroundLines } from "@/components/background-lines";
 import { getSiteUrl, SITE_NAME } from "@/lib/release";
 import "./globals.css";
@@ -17,12 +17,24 @@ const grotesk = Space_Grotesk({
   display: "swap",
 });
 
-const description = "One clean link for your new song or short film.";
+// The serif for the home page's "spotlight". Not preloaded: only the home page
+// uses it, so the browser fetches it there, while the headline slides into view.
+const instrumentSerif = Instrument_Serif({
+  weight: "400",
+  style: "italic",
+  subsets: ["latin"],
+  variable: "--font-instrument",
+  display: "swap",
+  preload: false,
+});
+
+const tagline = "Your work deserves a spotlight";
+const description = "Share your release, your story, and everything around it — in one beautiful place.";
 
 export const metadata: Metadata = {
   metadataBase: getSiteUrl(),
   title: {
-    default: `${SITE_NAME} — Drop Your Next Release`,
+    default: `${SITE_NAME} — ${tagline}`,
     template: `%s | ${SITE_NAME}`,
   },
   description,
@@ -30,7 +42,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
-    title: `${SITE_NAME} — Drop Your Next Release`,
+    title: `${SITE_NAME} — ${tagline}`,
     description,
     locale: "en_GB",
   },
@@ -44,7 +56,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${jakarta.variable} ${grotesk.variable}`}>
+    // data-scroll-behavior: the router turns smooth scrolling off while it changes pages.
+    <html
+      lang="en"
+      className={`${jakarta.variable} ${grotesk.variable} ${instrumentSerif.variable}`}
+      data-scroll-behavior="smooth"
+    >
       <body>
         <BackgroundLines />
         <div className="relative z-10">{children}</div>

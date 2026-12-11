@@ -1,17 +1,17 @@
 # Firstlight
 
-**Drop your next release.** Firstlight turns a new song or short film into one clean, shareable page: cover art, the video, every place to listen or watch, and the credits.
+**Your work deserves a spotlight.** Firstlight turns a new song or short film into one clean, shareable page: cover art, the video, every place to listen or watch, and the credits.
 
 It has three screens:
 
-- **Home** (`/`) is a poster that introduces the idea, with links to the Studio and a sample release.
+- **Home** (`/`) is a full-screen welcome: the headline, a 3D record you can tilt and spin, and the way into the Studio, with a link to a sample release.
 - **Studio** (`/studio`) is a form for the release's details. **Publish & Get URL** gives you a link to the finished page.
 - **Release page** (`/r/<slug>`) is the public page that people see.
 
 There is no database and no sign-in. A published page travels inside its own link (see [How release links work](#how-release-links-work)), so the app deploys as a static site and every link works on any device.
 
 <p>
-  <img src="docs/home.jpg" alt="Home: a rounded poster card on a sage background with the headline Drop Your Next Release, a lime and forest-green vinyl illustration and an Open Studio button." width="100%">
+  <img src="docs/home.jpg" alt="Home: the FIRSTLIGHT wordmark and the headline Your work deserves a spotlight on pale stone, above a vinyl record, a frosted lime glass box and a play button floating on a lime band, with an Open Studio button on dark green." width="100%">
 </p>
 <p>
   <img src="docs/studio.jpg" alt="Studio: form cards for cover artwork with an uploaded image preview, a YouTube link marked Valid YouTube ID, and production credits." width="66%">
@@ -19,6 +19,13 @@ There is no database and no sign-in. A published page travels inside its own lin
 </p>
 
 ## Features
+
+**Home**
+
+- The headline in Plus Jakarta Sans, with "spotlight" in Instrument Serif italic and a lime underline.
+- A record sculpture drawn in 3D on a canvas: a vinyl, a frosted glass box and a play button. Drag it to tilt it; click it, or press Enter or Space, to spin it faster. Clicking the wordmark straightens it.
+- The sculpture stops animating while you are on another page, and holds still under `prefers-reduced-motion`.
+- **Open Studio**, and a link to the sample release.
 
 **Studio**
 
@@ -48,7 +55,7 @@ There is no database and no sign-in. A published page travels inside its own lin
 
 **Sample content is always labelled.** The built-in sample and anything made with **Fill Sample** show a "Sample" badge, a note under the placeholder video and a "Demo" tag on every link. A link to a platform's home page (for example `https://open.spotify.com`) also gets the "Demo" tag on any release, so a placeholder is never mistaken for the real thing.
 
-**Search and social.** The home page and Studio share a generated Open Graph card in the site's colours. The sample release page uses its cover art as the card and adds schema.org data. The app also generates the favicon and app icons, `robots.txt` and `sitemap.xml`. Pages made in the Studio are marked `noindex`.
+**Search and social.** The home page and Studio share a generated Open Graph card: the home page's headline beside its record sculpture, drawn from the same geometry as the canvas. The sample release page uses its cover art as the card and adds schema.org data. The app also generates the favicon and app icons, `robots.txt` and `sitemap.xml`. Pages made in the Studio are marked `noindex`.
 
 ## Built with
 
@@ -57,7 +64,7 @@ There is no database and no sign-in. A published page travels inside its own lin
 - [Tailwind CSS 4](https://tailwindcss.com)
 - [Lucide](https://lucide.dev) icons
 - YouTube's privacy-enhanced embed
-- Plus Jakarta Sans and Space Grotesk, loaded through `next/font`
+- Plus Jakarta Sans, Space Grotesk and Instrument Serif, loaded through `next/font`
 
 There are no other runtime dependencies.
 
@@ -100,7 +107,7 @@ To store releases on a server instead, replace `releasePath`, `storeRelease` and
 
 ### The sample release
 
-The page at `/r/all-the-blue-hills` comes from **[`content/release.ts`](content/release.ts)**. It is rendered on the server with full metadata, and the home page's **Sample Release** button links to it. [`content/types.ts`](content/types.ts) documents each field.
+The page at `/r/all-the-blue-hills` comes from **[`content/release.ts`](content/release.ts)**. It is rendered on the server with full metadata, and the home page's **Or see a sample release** link points to it. [`content/types.ts`](content/types.ts) documents each field.
 
 | Field | What it controls |
 | --- | --- |
@@ -136,11 +143,13 @@ Shared pieces are small CSS classes in the same file:
 
 The typefaces are set in [`app/layout.tsx`](app/layout.tsx).
 
+The home page has its own palette and styles in [`components/home/home.css`](components/home/home.css); its classes start with `home-`. The sculpture's shape and resting pose are in [`components/home/sculpture-geometry.ts`](components/home/sculpture-geometry.ts), which both the canvas and the social card use.
+
 ## Project structure
 
 ```
 app/
-  page.tsx                Home poster
+  page.tsx                Home
   studio/page.tsx         Studio
   r/[slug]/page.tsx       Release pages: the sample is prerendered, others read their link
   layout.tsx              Fonts, metadata, background lines
@@ -149,10 +158,11 @@ app/
   not-found.tsx           404 page
   icon.svg, favicon.ico, apple-icon.png, robots.ts, sitemap.ts
 components/
+  home/                   Home stage, the canvas sculpture and its styles
   studio/                 Studio form and publish dialog
   release-view.tsx        The release page layout
   stored-release.tsx      Reads a Studio release from its link or this browser
-  share-button.tsx, toast.tsx, cover-image.tsx, poster-visual.tsx, …
+  share-button.tsx, toast.tsx, cover-image.tsx, …
 content/
   release.ts              ← the sample release
   studio-sample.ts        ← what Fill Sample fills in
@@ -180,10 +190,10 @@ On Vercel, the site uses the project's production domain for canonical links, th
 - **Keyboard.** Every control works from the keyboard and shows a visible focus ring.
 - **Publish dialog.** It is a native `<dialog>`: it keeps focus inside, closes on Escape and returns focus when it closes.
 - **Form.** Required fields and errors use `required`, `aria-invalid` and `aria-describedby`, and the cursor moves to the first problem.
-- **Format toggle.** It uses `aria-pressed`. Credit inputs have their own labels.
+- **Toggles.** The Studio's format toggle and the home page's record use `aria-pressed`; the record works with Enter and Space, and its canvas is hidden from screen readers. Credit inputs have their own labels.
 - **Announcements.** Toasts and the "Valid YouTube ID" badge are announced through live regions.
 - **Contrast.** Text meets WCAG AA contrast.
-- **Motion.** Motion is limited to short fades and lifts, and switches off under `prefers-reduced-motion`.
+- **Motion.** Pages use short fades and lifts, and the home page's record turns and floats. Under `prefers-reduced-motion` all of it stops: the record is drawn once and redrawn only when you use it.
 
 ## Sample content and credits
 
@@ -194,4 +204,4 @@ On Vercel, the site uses the project's production domain for canonical links, th
   - [DEAF KEV – Invincible](https://www.youtube.com/watch?v=J2X5mJ3HDYE), a copyright-free track from NoCopyrightSounds, in Fill Sample.
 
   Both are embedded from YouTube.
-- **Typefaces.** [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) and [Space Grotesk](https://github.com/floriankarsten/space-grotesk), both under the SIL Open Font License 1.1.
+- **Typefaces.** [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans), [Space Grotesk](https://github.com/floriankarsten/space-grotesk) and [Instrument Serif](https://github.com/Instrument/instrument-serif), all under the SIL Open Font License 1.1.
