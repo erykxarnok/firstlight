@@ -2,10 +2,17 @@
 
 import { ArrowLeft, ArrowRight, Check, Image as ImageIcon, Plus, X } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState, useSyncExternalStore, type DragEvent, type FormEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type DragEvent, type FormEvent } from "react";
 import { studioSample } from "@/content/studio-sample";
 import { PLATFORMS, type PlatformKey, type ReleaseType } from "@/content/types";
 import { readCoverFile } from "@/lib/image";
+import {
+  finishQuickStart,
+  getQuickStart,
+  getServerQuickStart,
+  quickStartMessage,
+  subscribeQuickStart,
+} from "@/lib/quick-start";
 import {
   extractYouTubeId,
   normalizeUrl,
@@ -55,14 +62,16 @@ const FIELD_IDS: Record<FieldKey, string> = {
 const noSubscribe = () => () => {};
 
 export function StudioForm() {
-  const toast = useToast();
+  // The format and title picked in the home page's quick start, if any.
+  const quickStart = useSyncExternalStore(subscribeQuickStart, getQuickStart, getServerQuickStart);
+  const toast = useToast(quickStart ? quickStartMessage(quickStart) : undefined);
   const host = useSyncExternalStore(noSubscribe, () => window.location.host, () => "");
   const nextCreditId = useRef(STARTER_CREDITS.length);
   const fileInput = useRef<HTMLInputElement>(null);
   const addCreditButton = useRef<HTMLButtonElement>(null);
 
-  const [type, setType] = useState<ReleaseType>("music");
-  const [title, setTitle] = useState("");
+  const [type, setType] = useState<ReleaseType>(quickStart?.type ?? "music");
+  const [title, setTitle] = useState(quickStart?.title ?? "");
   const [artist, setArtist] = useState("");
   const [releaseDate, setReleaseDate] = useState("");
   const [description, setDescription] = useState("");
@@ -77,6 +86,7 @@ export function StudioForm() {
   const [sample, setSample] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [published, setPublished] = useState<Published | null>(null);
+  const [takenQuickStart, setTakenQuickStart] = useState(quickStart);
 
   const youtubeId = extractYouTubeId(youtubeInput);
   const slug = releaseSlug(title);
@@ -90,6 +100,41 @@ export function StudioForm() {
       return next;
     });
   }
+
+  // ---------------------------------------------------------------- quick start
+
+  // A quick start can arrive while this form already exists: the router keeps
+  // the Studio, hidden, after you leave it. Take its format, and its title if it
+  // has one, and keep everything else already typed. Set while rendering, the
+  // way React suggests for state that follows a changing value.
+  if (quickStart !== takenQuickStart) {
+    setTakenQuickStart(quickStart);
+    if (quickStart) {
+      const hasDraft = Boolean(
+        title.trim() ||
+          artist.trim() ||
+          releaseDate.trim() ||
+          description.trim() ||
+          artwork ||
+          artworkInput.trim() ||
+          youtubeInput.trim() ||
+          credits.some((credit) => credit.name.trim()) ||
+          Object.values(links).some((link) => link.trim()),
+      );
+      setType(quickStart.type);
+      if (quickStart.title) {
+        setTitle(quickStart.title);
+        setSample(false);
+        clearError("title");
+      }
+      toast.show(quickStartMessage(quickStart, hasDraft ? type : undefined));
+    }
+  }
+
+  // Once taken in, the quick start is spent: a later visit starts blank.
+  useEffect(() => {
+    if (quickStart) finishQuickStart(quickStart.id);
+  }, [quickStart]);
 
   // ---------------------------------------------------------------- cover
 

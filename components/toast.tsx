@@ -1,24 +1,31 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 const VISIBLE_MS = 2500;
 
+let lastToastId = 0;
+
 /**
  * A small confirmation pill at the bottom of the screen. The message is also
- * announced to screen readers through a polite live region.
+ * announced to screen readers through a polite live region. Pass a message to
+ * show one as soon as the component appears.
  */
-export function useToast() {
-  const [toast, setToast] = useState<{ message: string; id: number } | null>(null);
-  const timer = useRef<number | undefined>(undefined);
+export function useToast(initialMessage?: string) {
+  const [toast, setToast] = useState<{ message: string; id: number } | null>(() =>
+    initialMessage ? { message: initialMessage, id: 0 } : null,
+  );
 
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  // The timer belongs to the toast on screen. When the router hides the page,
+  // the cleanup stops it, and it starts again when the page is shown, so a
+  // toast left up by a quick navigation still goes away.
+  useEffect(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(null), VISIBLE_MS);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
 
-  const show = useCallback((message: string) => {
-    window.clearTimeout(timer.current);
-    setToast({ message, id: Date.now() });
-    timer.current = window.setTimeout(() => setToast(null), VISIBLE_MS);
-  }, []);
+  const show = useCallback((message: string) => setToast({ message, id: ++lastToastId }), []);
 
   const element = (
     <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-[200] flex justify-center px-4">
