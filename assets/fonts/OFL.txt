@@ -1,8 +1,9 @@
-plus-jakarta-sans-latin-500-normal.woff, plus-jakarta-sans-latin-800-normal.woff:
+plus-jakarta-sans-latin-300-normal.woff, plus-jakarta-sans-latin-500-normal.woff,
+plus-jakarta-sans-latin-700-normal.woff, plus-jakarta-sans-latin-800-normal.woff:
 Copyright 2020 The Plus Jakarta Sans Project Authors (https://github.com/tokotype/PlusJakartaSans)
 
-space-grotesk-latin-600-normal.woff:
-Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)
+instrument-serif-latin-400-italic.woff:
+Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

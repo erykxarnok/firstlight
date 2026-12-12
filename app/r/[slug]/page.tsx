@@ -43,6 +43,12 @@ export async function generateMetadata({ params }: PageProps<"/r/[slug]">): Prom
   };
 }
 
+// The slug decides the whole page (the prerendered sample, or a release read
+// from its link in the browser), so there is no frame for every release link
+// to share. Navigations here wait for the page instead, which also keeps the
+// sample's prerendered HTML complete rather than a placeholder.
+export const instant = false;
+
 export default async function ReleasePage({ params }: PageProps<"/r/[slug]">) {
   const { slug } = await params;
 
