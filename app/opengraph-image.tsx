@@ -34,12 +34,12 @@ const INK_DEEP = "#0b1a10";
 
 const fontFile = (name: string) => readFile(join(process.cwd(), "assets/fonts", name));
 
-const [jakartaLight, jakartaMedium, jakartaBold, jakartaExtraBold, instrumentItalic] = await Promise.all([
-  fontFile("plus-jakarta-sans-latin-300-normal.woff"),
+const [jakartaMedium, jakartaBold, instrumentItalic, syneExtraBold, unboundedExtraLight] = await Promise.all([
   fontFile("plus-jakarta-sans-latin-500-normal.woff"),
   fontFile("plus-jakarta-sans-latin-700-normal.woff"),
-  fontFile("plus-jakarta-sans-latin-800-normal.woff"),
   fontFile("instrument-serif-latin-400-italic.woff"),
+  fontFile("syne-latin-800-normal.woff"),
+  fontFile("unbounded-latin-200-normal.woff"),
 ]);
 
 // ---------------------------------------------------------------- the sculpture, as SVG
@@ -68,7 +68,7 @@ function circle(m: Matrix, cx: number, cy: number, z: number, radius: number, se
 }
 
 function SculptureArt() {
-  const floor = project(root, 0, 174, -10);
+  const floor = project(root, 0, 148, -10);
   const vc = project(vinyl, 0, 0, 0);
   const lc = project(vinyl, 0, 0, 6);
   const boxTL = project(box, -BOX_W / 2, -BOX_H / 2, 14);
@@ -102,12 +102,12 @@ function SculptureArt() {
     <svg width={ART_W} height={ART_H} viewBox={`0 0 ${ART_W} ${ART_H}`}>
       <defs>
         <radialGradient id="shadow" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0.09" stopColor="rgb(8,22,7)" stopOpacity="0.44" />
-          <stop offset="0.56" stopColor="rgb(12,30,9)" stopOpacity="0.18" />
+          <stop offset="0.09" stopColor="rgb(8,22,7)" stopOpacity="0.38" />
+          <stop offset="0.56" stopColor="rgb(12,30,9)" stopOpacity="0.15" />
           <stop offset="1" stopColor="rgb(12,30,9)" stopOpacity="0" />
         </radialGradient>
         <radialGradient id="caustic" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0.05" stopColor="rgb(185,255,30)" stopOpacity="0.34" />
+          <stop offset="0.05" stopColor="rgb(185,255,30)" stopOpacity="0.32" />
           <stop offset="0.58" stopColor="rgb(158,234,22)" stopOpacity="0.12" />
           <stop offset="1" stopColor="rgb(158,234,22)" stopOpacity="0" />
         </radialGradient>
@@ -190,12 +190,12 @@ function SculptureArt() {
       </defs>
 
       {/* Floor shadow and lime glow */}
-      <ellipse cx={floor.x} cy={floor.y} rx={185 * SCALE * 1.22} ry={185 * SCALE * 0.24} fill="url(#shadow)" />
+      <ellipse cx={floor.x} cy={floor.y} rx={152 * SCALE * 1.12} ry={152 * SCALE * 0.19} fill="url(#shadow)" />
       <ellipse
-        cx={floor.x - 56 * SCALE * 1.22}
+        cx={floor.x - 56 * SCALE * 1.12}
         cy={floor.y}
-        rx={118 * SCALE * 1.22}
-        ry={118 * SCALE * 0.24}
+        rx={114 * SCALE * 1.12}
+        ry={114 * SCALE * 0.19}
         fill="url(#caustic)"
       />
 
@@ -336,10 +336,10 @@ export default function OpengraphImage() {
         <svg width="1200" height="630" viewBox="0 0 1200 630" style={{ position: "absolute", top: 0, left: 0 }}>
           <defs>
             <radialGradient id="atmosphere" cx="0.5" cy="0.5" r="0.5">
-              <stop offset="0" stopColor="rgb(185,255,30)" stopOpacity="0.94" />
-              <stop offset="0.44" stopColor="rgb(154,232,22)" stopOpacity="0.54" />
-              <stop offset="0.76" stopColor="rgb(76,158,14)" stopOpacity="0.14" />
-              <stop offset="1" stopColor="rgb(76,158,14)" stopOpacity="0" />
+              <stop offset="0" stopColor="rgb(200,250,70)" stopOpacity="0.8" />
+              <stop offset="0.48" stopColor="rgb(185,255,30)" stopOpacity="0.34" />
+              <stop offset="0.8" stopColor="rgb(185,255,30)" stopOpacity="0.08" />
+              <stop offset="1" stopColor="rgb(185,255,30)" stopOpacity="0" />
             </radialGradient>
             <radialGradient id="ground" cx="0.5" cy="0.5" r="0.5">
               <stop offset="0" stopColor="rgb(14,34,8)" stopOpacity="0.96" />
@@ -366,9 +366,34 @@ export default function OpengraphImage() {
             justifyContent: "space-between",
           }}
         >
-          <div style={{ display: "flex", fontSize: 25, lineHeight: 1 }}>
-            <span style={{ fontWeight: 800, letterSpacing: "0.22em" }}>FIRST</span>
-            <span style={{ fontWeight: 300, letterSpacing: "0.28em", color: "#1c3321" }}>LIGHT</span>
+          <div style={{ display: "flex", flexDirection: "column", alignSelf: "flex-start", alignItems: "center" }}>
+            <div style={{ display: "flex", alignItems: "baseline", fontSize: 27, lineHeight: 1 }}>
+              <span style={{ fontFamily: "Syne", fontWeight: 800, letterSpacing: "0.14em" }}>FIRST</span>
+              <span
+                style={{
+                  marginLeft: 2,
+                  fontFamily: "Unbounded",
+                  fontWeight: 200,
+                  fontSize: 24,
+                  letterSpacing: "0.22em",
+                  color: "#13281a",
+                }}
+              >
+                LIGHT
+              </span>
+            </div>
+            {/* The beam: about a third of the wordmark's width, as on the page */}
+            <div
+              style={{
+                width: 94,
+                height: 2,
+                marginTop: 10,
+                borderRadius: 2,
+                opacity: 0.7,
+                backgroundImage:
+                  "linear-gradient(90deg, rgba(185,255,30,0) 0%, rgba(130,214,18,0.78) 28%, #b9ff1e 50%, rgba(130,214,18,0.78) 72%, rgba(185,255,30,0) 100%)",
+              }}
+            />
           </div>
 
           <div style={{ display: "flex", flexDirection: "column" }}>
@@ -438,11 +463,11 @@ export default function OpengraphImage() {
     {
       ...size,
       fonts: [
-        { name: "Plus Jakarta Sans", data: jakartaLight, weight: 300, style: "normal" },
         { name: "Plus Jakarta Sans", data: jakartaMedium, weight: 500, style: "normal" },
         { name: "Plus Jakarta Sans", data: jakartaBold, weight: 700, style: "normal" },
-        { name: "Plus Jakarta Sans", data: jakartaExtraBold, weight: 800, style: "normal" },
         { name: "Instrument Serif", data: instrumentItalic, weight: 400, style: "italic" },
+        { name: "Syne", data: syneExtraBold, weight: 800, style: "normal" },
+        { name: "Unbounded", data: unboundedExtraLight, weight: 200, style: "normal" },
       ],
     },
   );

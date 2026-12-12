@@ -4,14 +4,14 @@
 
 It has three screens:
 
-- **Home** (`/`) is a full-screen welcome: the headline, a 3D record you can tilt and spin, and the way into the Studio, with a link to a sample release.
+- **Home** (`/`) is a full-screen welcome: the headline, a 3D record you can tilt and spin, and **Open Studio**, which starts a release in a short dialog.
 - **Studio** (`/studio`) is a form for the release's details. **Publish & Get URL** gives you a link to the finished page.
 - **Release page** (`/r/<slug>`) is the public page that people see.
 
 There is no database and no sign-in. A published page travels inside its own link (see [How release links work](#how-release-links-work)), so the app deploys as a static site and every link works on any device.
 
 <p>
-  <img src="docs/home.jpg" alt="Home: the FIRSTLIGHT wordmark and the headline Your work deserves a spotlight on pale stone, above a vinyl record, a frosted lime glass box and a play button floating on a lime band, with an Open Studio button on dark green." width="100%">
+  <img src="docs/home.jpg" alt="Home: the FIRSTLIGHT wordmark and the headline Your work deserves a spotlight on pale stone, above a vinyl record, a frosted lime glass box and a play button floating on a lime band, with a pale Open Studio button on dark green." width="100%">
 </p>
 <p>
   <img src="docs/studio.jpg" alt="Studio: form cards for cover artwork with an uploaded image preview, a YouTube link marked Valid YouTube ID, and production credits." width="66%">
@@ -22,10 +22,14 @@ There is no database and no sign-in. A published page travels inside its own lin
 
 **Home**
 
+- The FIRSTLIGHT wordmark: FIRST in Syne, LIGHT in Unbounded with a slow lime sheen, above a thin beam that widens on hover.
 - The headline in Plus Jakarta Sans, with "spotlight" in Instrument Serif italic and a lime underline.
 - A record sculpture drawn in 3D on a canvas: a vinyl, a frosted glass box and a play button. Drag it to tilt it; click it, or press Enter or Space, to spin it faster. Clicking the wordmark straightens it.
 - The sculpture stops animating while you are on another page, and holds still under `prefers-reduced-motion`.
-- **Open Studio**, and a link to the sample release.
+- **Open Studio** opens a quick start: choose Music Release or Film Release and type a working title. **Create Release Draft** opens the Studio with both filled in, and a short message confirms it.
+  - Anything you had already typed in the Studio stays, and an empty title keeps the one there.
+  - Nothing is saved until you publish. The choices are handed over in memory, not in the address, so reloading the Studio starts it blank.
+  - Ctrl- or ⌘-click opens the Studio in a new tab instead, and without JavaScript the button is a plain link to it.
 
 **Studio**
 
@@ -64,7 +68,7 @@ There is no database and no sign-in. A published page travels inside its own lin
 - [Tailwind CSS 4](https://tailwindcss.com)
 - [Lucide](https://lucide.dev) icons
 - YouTube's privacy-enhanced embed
-- Plus Jakarta Sans, Space Grotesk and Instrument Serif, loaded through `next/font`
+- Plus Jakarta Sans, Space Grotesk, Instrument Serif, Syne and Unbounded, loaded through `next/font`
 
 There are no other runtime dependencies.
 
@@ -107,7 +111,7 @@ To store releases on a server instead, replace `releasePath`, `storeRelease` and
 
 ### The sample release
 
-The page at `/r/all-the-blue-hills` comes from **[`content/release.ts`](content/release.ts)**. It is rendered on the server with full metadata, and the home page's **Or see a sample release** link points to it. [`content/types.ts`](content/types.ts) documents each field.
+The page at `/r/all-the-blue-hills` comes from **[`content/release.ts`](content/release.ts)**. It is rendered on the server with full metadata. [`content/types.ts`](content/types.ts) documents each field.
 
 | Field | What it controls |
 | --- | --- |
@@ -158,7 +162,7 @@ app/
   not-found.tsx           404 page
   icon.svg, favicon.ico, apple-icon.png, robots.ts, sitemap.ts
 components/
-  home/                   Home stage, the canvas sculpture and its styles
+  home/                   Home stage, canvas sculpture, Studio quick start and their styles
   studio/                 Studio form and publish dialog
   release-view.tsx        The release page layout
   stored-release.tsx      Reads a Studio release from its link or this browser
@@ -169,6 +173,7 @@ content/
   types.ts                What each field means
 lib/
   release.ts              Slugs, YouTube parsing, link checks, encoding, storage
+  quick-start.ts          Hands the home page's quick start to the Studio
   image.ts, clipboard.ts
 public/artwork/           Sample cover
 assets/fonts/             Fonts for the social card (SIL Open Font License)
@@ -188,12 +193,13 @@ On Vercel, the site uses the project's production domain for canonical links, th
 
 - **Structure.** Semantic landmarks, one `h1` per page, and section headings for the form cards and release sections.
 - **Keyboard.** Every control works from the keyboard and shows a visible focus ring.
-- **Publish dialog.** It is a native `<dialog>`: it keeps focus inside, closes on Escape and returns focus when it closes.
+- **Dialogs.** The publish dialog and the home page's quick start are native `<dialog>` elements: they keep focus inside, close on Escape and return focus when they close. The quick start's formats are a radio group, so the arrow keys move between them.
 - **Form.** Required fields and errors use `required`, `aria-invalid` and `aria-describedby`, and the cursor moves to the first problem.
 - **Toggles.** The Studio's format toggle and the home page's record use `aria-pressed`; the record works with Enter and Space, and its canvas is hidden from screen readers. Credit inputs have their own labels.
 - **Announcements.** Toasts and the "Valid YouTube ID" badge are announced through live regions.
 - **Contrast.** Text meets WCAG AA contrast.
-- **Motion.** Pages use short fades and lifts, and the home page's record turns and floats. Under `prefers-reduced-motion` all of it stops: the record is drawn once and redrawn only when you use it.
+- **Forced colours.** In Windows High Contrast mode the home page's gradient lettering turns to plain text, the quick start's card and buttons keep visible edges, and the chosen format takes the system's selection colours.
+- **Motion.** Pages use short fades and lifts; the home page's record turns and floats, and its wordmark has a slow sheen. Under `prefers-reduced-motion` all of it stops: the record is drawn once and redrawn only when you use it.
 
 ## Sample content and credits
 
@@ -204,4 +210,4 @@ On Vercel, the site uses the project's production domain for canonical links, th
   - [DEAF KEV – Invincible](https://www.youtube.com/watch?v=J2X5mJ3HDYE), a copyright-free track from NoCopyrightSounds, in Fill Sample.
 
   Both are embedded from YouTube.
-- **Typefaces.** [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans), [Space Grotesk](https://github.com/floriankarsten/space-grotesk) and [Instrument Serif](https://github.com/Instrument/instrument-serif), all under the SIL Open Font License 1.1.
+- **Typefaces.** [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans), [Space Grotesk](https://github.com/floriankarsten/space-grotesk), [Instrument Serif](https://github.com/Instrument/instrument-serif), [Syne](https://gitlab.com/bonjour-monde/fonderie/syne-typeface) and [Unbounded](https://github.com/googlefonts/unbounded), all under the SIL Open Font License 1.1.

@@ -169,27 +169,27 @@ export function startSculpture({ stage, canvas, slot, initialPlaying = false, on
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, cssW, cssH);
 
-    // ---- Floor shadow and lime glow
-    const floor = project(root, 0, 174, -10);
+    // ---- Floor shadow and lime glow, held close under the record
+    const floor = project(root, 0, 148, -10);
     const floorScale = 1 - bobY * 0.007;
     ctx.save();
     ctx.translate(floor.x, floor.y);
-    ctx.scale(1.22 * floorScale, 0.24 * floorScale);
-    const shadow = ctx.createRadialGradient(0, 0, 16 * unitScale, 0, 0, 185 * unitScale);
-    shadow.addColorStop(0, "rgba(8, 22, 7, 0.44)");
-    shadow.addColorStop(0.56, "rgba(12, 30, 9, 0.18)");
+    ctx.scale(1.12 * floorScale, 0.19 * floorScale);
+    const shadow = ctx.createRadialGradient(0, 0, 14 * unitScale, 0, 0, 152 * unitScale);
+    shadow.addColorStop(0, "rgba(8, 22, 7, 0.38)");
+    shadow.addColorStop(0.56, "rgba(12, 30, 9, 0.15)");
     shadow.addColorStop(1, "rgba(12, 30, 9, 0)");
     ctx.fillStyle = shadow;
     ctx.beginPath();
-    ctx.arc(0, 0, 185 * unitScale, 0, Math.PI * 2);
+    ctx.arc(0, 0, 152 * unitScale, 0, Math.PI * 2);
     ctx.fill();
-    const caustic = ctx.createRadialGradient(-56 * unitScale, 0, 6 * unitScale, -56 * unitScale, 0, 118 * unitScale);
-    caustic.addColorStop(0, isPlaying ? "rgba(206, 255, 62, 0.50)" : "rgba(185, 255, 30, 0.34)");
+    const caustic = ctx.createRadialGradient(-56 * unitScale, 0, 6 * unitScale, -56 * unitScale, 0, 114 * unitScale);
+    caustic.addColorStop(0, isPlaying ? "rgba(206, 255, 62, 0.48)" : "rgba(185, 255, 30, 0.32)");
     caustic.addColorStop(0.58, "rgba(158, 234, 22, 0.12)");
     caustic.addColorStop(1, "rgba(158, 234, 22, 0)");
     ctx.fillStyle = caustic;
     ctx.beginPath();
-    ctx.arc(-56 * unitScale, 0, 118 * unitScale, 0, Math.PI * 2);
+    ctx.arc(-56 * unitScale, 0, 114 * unitScale, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 

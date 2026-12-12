@@ -15,7 +15,8 @@
   --home-cta-hover: #173020;
   --home-ease: cubic-bezier(0.16, 1, 0.3, 1);
   --home-gap: clamp(16px, 3.6dvh, 40px);
-  --home-pad-block: clamp(20px, 3.8dvh, 40px);
+  --home-pad-top: clamp(20px, 3.6dvh, 42px);
+  --home-pad-bottom: clamp(20px, 3.8dvh, 44px);
   --home-pad-inline: clamp(20px, 5vw, 72px);
 
   position: relative;
@@ -29,8 +30,8 @@
   /* At least one screen tall; on very short screens it grows and the page scrolls. */
   min-height: 100vh;
   min-height: 100dvh;
-  padding-top: calc(env(safe-area-inset-top, 0px) + var(--home-pad-block));
-  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--home-pad-block));
+  padding-top: calc(env(safe-area-inset-top, 0px) + var(--home-pad-top));
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--home-pad-bottom));
   padding-left: max(var(--home-pad-inline), env(safe-area-inset-left, 0px));
   padding-right: max(var(--home-pad-inline), env(safe-area-inset-right, 0px));
   background-color: var(--home-stone);
@@ -45,30 +46,9 @@
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(
-      ellipse 92% 44% at 50% 60%,
-      rgb(185 255 30 / 0.94) 0%,
-      rgb(154 232 22 / 0.54) 44%,
-      rgb(76 158 14 / 0.14) 76%,
-      transparent 100%
-    ),
-    radial-gradient(ellipse 115% 42% at 50% 102%, rgb(14 34 8 / 0.96) 0%, rgb(26 56 14 / 0.86) 52%, transparent 86%),
-    linear-gradient(
-      180deg,
-      #eff1eb 0%,
-      #eff1eb 32%,
-      #e4f0d4 43%,
-      #b9ff1e 58%,
-      #8ee014 72%,
-      #3e860c 84%,
-      #1a380e 94%,
-      #0e2208 100%
-    );
-  transition: filter 0.6s var(--home-ease);
-}
-
-.home-stage[data-playing="true"] .home-atmosphere {
-  filter: saturate(1.08) brightness(1.02);
+    radial-gradient(115% 65% at 50% 62%, rgb(185 255 30 / 0.56) 0%, rgb(185 255 30 / 0.14) 48%, rgb(239 241 235 / 0) 76%),
+    radial-gradient(125% 58% at 50% 104%, rgb(20 48 12 / 0.94) 0%, rgb(26 56 14 / 0.72) 44%, rgb(26 56 14 / 0) 80%),
+    linear-gradient(180deg, #eff1eb 0%, #eef1e8 34%, #d9f57b 62%, #68a812 81%, #1a380e 100%);
 }
 
 .home-canvas {
@@ -87,15 +67,15 @@
   opacity: 1;
 }
 
+/* Film grain, over the record as well as the backdrop. */
 .home-grain {
   position: absolute;
   inset: 0;
-  z-index: 3;
+  z-index: 4;
   pointer-events: none;
-  opacity: 0.04;
+  opacity: 0.042;
   mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 180px 180px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* ---------------------------------------------------------------- wordmark */
@@ -114,40 +94,73 @@
   display: inline-flex;
   align-items: baseline;
   justify-content: center;
-  /* The left padding balances the letter spacing after the last letter. */
-  padding: 4px 0 4px 0.28em;
+  /* The left padding balances the letter spacing after the last letter; the
+     bottom padding leaves room for the beam. */
+  padding: 4px 0 10px 0.16em;
   border-radius: 10px;
-  font-size: clamp(1.18rem, 2.1vw, 1.55rem);
+  font-size: clamp(1.32rem, 2.35vw, 1.85rem);
   line-height: 1;
   text-transform: uppercase;
+  color: var(--home-ink);
   animation: home-fade-up 0.72s var(--home-ease) 0.02s backwards;
-  transition: transform 0.36s var(--home-ease);
+  transition: transform 0.38s var(--home-ease);
 }
 
 .home-word {
   display: inline-block;
-  background-size: 260% 100%;
-  background-position: 115% 0;
+  transition:
+    letter-spacing 0.42s var(--home-ease),
+    background-position 0.8s var(--home-ease),
+    filter 0.36s var(--home-ease);
+}
+
+/* FIRST: anchored, in Syne. */
+.home-word-first {
+  font-family: var(--font-syne), var(--font-jakarta), system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+/* LIGHT: sculpted wide, in Unbounded, with first light passing over it now and then. */
+.home-word-light {
+  margin-left: 0.08em;
+  font-family: var(--font-unbounded), var(--font-syne), system-ui, sans-serif;
+  font-size: 0.88em;
+  font-weight: 200;
+  letter-spacing: 0.22em;
+  background-image: linear-gradient(112deg, #13281a 0%, #13281a 39%, #68bd12 49%, #c8ff45 52%, #13281a 61%, #13281a 100%);
+  background-size: 280% 100%;
+  background-position: 125% 0;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 -1px 0 rgb(255 255 255 / 0.72)) drop-shadow(0 3px 10px rgb(185 255 30 / 0.34));
+  animation: home-first-light 5.4s var(--home-ease) 0.55s infinite;
+}
+
+/* The thin beam under the wordmark; it opens to full width on hover. */
+.home-wordmark-beam {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 36%;
+  height: 1.5px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgb(185 255 30 / 0) 0%,
+    rgb(130 214 18 / 0.78) 28%,
+    #b9ff1e 50%,
+    rgb(130 214 18 / 0.78) 72%,
+    rgb(185 255 30 / 0) 100%
+  );
+  opacity: 0.48;
+  transform: translateX(-50%);
+  pointer-events: none;
   transition:
-    letter-spacing 0.42s var(--home-ease),
-    background-position 0.85s var(--home-ease);
-  animation: home-glint 1.4s var(--home-ease) 0.45s backwards;
-}
-
-.home-word-first {
-  font-weight: 800;
-  letter-spacing: 0.22em;
-  background-image: linear-gradient(108deg, #0e2014 0%, #0e2014 40%, #5c9e12 49%, #c6ff38 52%, #0e2014 62%, #0e2014 100%);
-}
-
-.home-word-light {
-  margin-left: 0.02em;
-  font-weight: 300;
-  letter-spacing: 0.28em;
-  background-image: linear-gradient(108deg, #1c3321 0%, #1c3321 40%, #68ae18 49%, #c6ff38 52%, #1c3321 62%, #1c3321 100%);
+    width 0.48s var(--home-ease),
+    opacity 0.36s var(--home-ease),
+    box-shadow 0.36s var(--home-ease);
 }
 
 @media (hover: hover) {
@@ -155,16 +168,17 @@
     transform: translateY(-1px);
   }
 
-  .home-wordmark:hover .home-word {
-    background-position: -35% 0;
-  }
-
-  .home-wordmark:hover .home-word-first {
-    letter-spacing: 0.245em;
-  }
-
   .home-wordmark:hover .home-word-light {
-    letter-spacing: 0.31em;
+    letter-spacing: 0.26em;
+    background-position: -35% 0;
+    filter: drop-shadow(0 -1px 0 rgb(255 255 255 / 0.85)) drop-shadow(0 3px 14px rgb(185 255 30 / 0.62));
+    animation: none;
+  }
+
+  .home-wordmark:hover .home-wordmark-beam {
+    width: 100%;
+    opacity: 1;
+    box-shadow: 0 0 14px rgb(185 255 30 / 0.72);
   }
 }
 
@@ -190,13 +204,14 @@
   flex: none;
   width: 100%;
   max-width: min(860px, 92vw);
+  margin-top: clamp(24px, 4.8dvh, 54px);
   text-align: center;
 }
 
 .home-title {
   font-size: clamp(2.45rem, 5.4vw, 4.45rem);
   font-weight: 700;
-  line-height: 0.96;
+  line-height: 0.98;
   letter-spacing: 0.005em;
   color: var(--home-ink);
 }
@@ -226,7 +241,7 @@
 .home-spotlight-word {
   display: inline-block;
   font-family: var(--font-instrument), Georgia, "Times New Roman", serif;
-  font-size: 1.16em;
+  font-size: 1.18em;
   font-style: italic;
   font-weight: 400;
   line-height: 0.88;
@@ -303,11 +318,11 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
   width: 100%;
   animation: home-fade-up 0.76s var(--home-ease) 0.42s backwards;
 }
 
+/* A luminous alabaster pill against the forest at the foot of the page. */
 .home-cta {
   position: relative;
   overflow: hidden;
@@ -316,25 +331,25 @@
   justify-content: center;
   gap: 10px;
   width: min(100%, 420px);
-  height: clamp(54px, 6.6dvh, 62px);
+  height: clamp(54px, 6.4dvh, 58px);
   padding: 0 38px;
-  border: 1px solid rgb(185 255 30 / 0.22);
+  border: 1.5px solid rgb(200 255 65 / 0.72);
   border-radius: 9999px;
-  background-color: var(--home-ink);
-  color: #f5f7f2;
-  font-size: clamp(0.98rem, 1.15vw, 1.08rem);
-  font-weight: 600;
-  letter-spacing: 0.01em;
+  background: linear-gradient(180deg, #fafcf7 0%, #ecf2e5 100%);
+  color: #0b1b10;
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: 0.015em;
   text-decoration: none;
   box-shadow:
-    0 18px 42px rgb(8 20 10 / 0.4),
-    0 0 0 1px rgb(185 255 30 / 0.08),
-    inset 0 1px 0 rgb(255 255 255 / 0.14);
+    0 10px 28px rgb(4 14 6 / 0.38),
+    0 0 26px rgb(185 255 30 / 0.24),
+    inset 0 1px 0 rgb(255 255 255 / 0.95);
   -webkit-tap-highlight-color: transparent;
   transition:
-    transform 0.22s var(--home-ease),
-    background-color 0.2s ease,
-    box-shadow 0.24s ease,
+    transform 0.24s var(--home-ease),
+    background 0.26s ease,
+    box-shadow 0.26s ease,
     border-color 0.24s ease;
 }
 
@@ -346,16 +361,15 @@
   left: -135%;
   width: 72%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgb(185 255 30 / 0.42), rgb(255 255 255 / 0.35), transparent);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.76), rgb(255 255 255 / 0.32), transparent);
   transform: skewX(-24deg);
   pointer-events: none;
   transition: left 0.56s var(--home-ease);
 }
 
 /* The page's dark ring would vanish against the forest at the foot: use lime. */
-.home-cta:focus-visible,
-.home-sample-link:focus-visible {
-  outline: 2px solid var(--home-lime);
+.home-cta:focus-visible {
+  outline: 2.5px solid var(--home-lime);
   outline-offset: 4px;
 }
 
@@ -367,39 +381,21 @@
 .home-ripple {
   position: absolute;
   border-radius: 50%;
-  background: rgb(185 255 30 / 0.44);
+  background: rgb(11 27 16 / 0.22);
   transform: scale(0);
   pointer-events: none;
   animation: home-ripple-out 0.55s var(--home-ease) forwards;
 }
 
-.home-sample-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 6px;
-  border-radius: 999px;
-  font-size: 13.5px;
-  font-weight: 600;
-  color: rgb(239 241 235 / 0.88);
-  text-decoration: underline;
-  text-decoration-color: rgb(185 255 30 / 0.55);
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 4px;
-  transition:
-    color 0.2s ease,
-    text-decoration-color 0.2s ease;
-}
-
 @media (hover: hover) {
   .home-cta:hover {
-    background-color: var(--home-cta-hover);
-    border-color: rgb(185 255 30 / 0.48);
+    background: linear-gradient(180deg, #d5ff5e 0%, #b9ff1e 100%);
+    border-color: rgb(235 255 148 / 0.96);
     transform: translateY(-2px);
     box-shadow:
-      0 24px 52px rgb(8 20 10 / 0.48),
-      0 0 24px rgb(185 255 30 / 0.22),
-      inset 0 1px 0 rgb(255 255 255 / 0.22);
+      0 14px 34px rgb(4 14 6 / 0.44),
+      0 0 34px rgb(185 255 30 / 0.42),
+      inset 0 1px 0 rgb(255 255 255 / 0.88);
   }
 
   .home-cta:hover::before {
@@ -408,11 +404,6 @@
 
   .home-cta:hover .home-cta-arrow {
     transform: translateX(5px);
-  }
-
-  .home-sample-link:hover {
-    color: #ffffff;
-    text-decoration-color: var(--home-lime);
   }
 }
 
@@ -427,21 +418,258 @@
   }
 }
 
+/* ---------------------------------------------------------------- studio quick start */
+
+/* A native modal dialog: the browser keeps focus inside it, closes it on
+   Escape and makes the page behind it inert. The dialog is the card itself;
+   the backdrop is its ::backdrop. */
+.home-dialog {
+  box-sizing: border-box;
+  width: min(440px, calc(100% - 40px));
+  max-width: none;
+  max-height: calc(100dvh - 40px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 28px;
+  background: #f4f6f0;
+  color: var(--home-ink);
+  box-shadow:
+    0 32px 80px rgb(8 20 10 / 0.42),
+    inset 0 0 0 1px rgb(255 255 255 / 0.65);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.home-dialog[open] {
+  animation: home-dialog-in 0.34s var(--home-ease);
+}
+
+.home-dialog::backdrop {
+  background: rgb(11 26 16 / 0.52);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.home-dialog[open]::backdrop {
+  animation: home-backdrop-in 0.28s ease;
+}
+
+.home-dialog-body {
+  padding: 28px;
+}
+
+.home-dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.home-dialog-kicker {
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #467810;
+}
+
+.home-dialog-title {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--home-ink);
+}
+
+.home-dialog-close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  background: rgb(14 32 20 / 0.08);
+  color: var(--home-ink);
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s var(--home-ease);
+}
+
+/* Music or film: native radio buttons, so the arrow keys move between them. */
+.home-type-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  min-width: 0;
+  margin: 0 0 18px;
+  padding: 0;
+  border: 0;
+}
+
+.home-type-option {
+  position: relative;
+  display: block;
+  padding: 14px 12px;
+  border: 1.5px solid rgb(14 32 20 / 0.12);
+  border-radius: 16px;
+  background: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+/* The radio itself is invisible and covers its card, which shows its state. */
+.home-type-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.home-type-option:has(.home-type-input:checked) {
+  border-color: var(--home-ink);
+  background: rgb(185 255 30 / 0.22);
+}
+
+.home-type-option:has(.home-type-input:focus-visible) {
+  outline: 2px solid var(--home-ink);
+  outline-offset: 3px;
+}
+
+.home-type-title {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--home-ink);
+}
+
+.home-type-hint {
+  display: block;
+  font-size: 12px;
+  color: #3c5242;
+}
+
+.home-field-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #2a3b2d;
+}
+
+.home-field-input {
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  border: 1.5px solid rgb(14 32 20 / 0.16);
+  border-radius: 14px;
+  background: #ffffff;
+  color: var(--home-ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.home-field-input::placeholder {
+  color: rgb(14 32 20 / 0.48);
+}
+
+/* A transparent outline rather than none: high-contrast modes still draw it. */
+.home-field-input:focus {
+  outline: 2px solid transparent;
+  border-color: var(--home-ink);
+  box-shadow: 0 0 0 3px rgb(185 255 30 / 0.45);
+}
+
+.home-dialog-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 50px;
+  margin-top: 20px;
+  border-radius: 9999px;
+  background: var(--home-ink);
+  color: var(--home-stone);
+  font-size: 15px;
+  font-weight: 600;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s var(--home-ease);
+}
+
+@media (hover: hover) {
+  .home-dialog-close:hover {
+    background: rgb(14 32 20 / 0.16);
+    transform: rotate(90deg);
+  }
+
+  .home-type-option:hover {
+    border-color: rgb(14 32 20 / 0.34);
+  }
+
+  .home-type-option:has(.home-type-input:checked):hover {
+    border-color: var(--home-ink);
+  }
+
+  .home-dialog-submit:hover {
+    background: var(--home-cta-hover);
+    transform: translateY(-1px);
+  }
+}
+
+.home-dialog-submit:active {
+  transform: scale(0.985);
+}
+
+@media (max-width: 359px) {
+  .home-dialog-body {
+    padding: 22px 18px;
+  }
+
+  .home-type-grid {
+    gap: 8px;
+  }
+
+  .home-type-option {
+    padding: 12px 10px;
+  }
+}
+
 /* ---------------------------------------------------------------- short screens */
 
 @media (max-height: 680px) {
   .home-stage {
     --home-gap: clamp(12px, 2.4dvh, 22px);
-    --home-pad-block: 14px;
+    --home-pad-top: 14px;
+    --home-pad-bottom: 14px;
+  }
+
+  .home-editorial {
+    margin-top: clamp(14px, 2.8dvh, 26px);
   }
 
   .home-title {
-    font-size: clamp(1.8rem, 4.8vw, 2.8rem);
+    font-size: clamp(1.9rem, 4.8vw, 2.9rem);
   }
 
   .home-subtitle {
     margin-top: 8px;
-    font-size: 13.5px;
+    font-size: 14.5px;
   }
 
   .home-slot {
@@ -449,8 +677,8 @@
   }
 
   .home-cta {
-    height: 48px;
-    padding: 0 28px;
+    height: 50px;
+    padding: 0 32px;
   }
 }
 
@@ -463,7 +691,9 @@
   .home-spotlight-word,
   .home-beam,
   .home-subtitle,
-  .home-cta-slot {
+  .home-cta-slot,
+  .home-dialog[open],
+  .home-dialog[open]::backdrop {
     animation: none;
   }
 }
@@ -477,9 +707,38 @@
     filter: none;
   }
 
-  .home-beam {
+  .home-beam,
+  .home-wordmark-beam {
     background: CanvasText;
     box-shadow: none;
+  }
+
+  /* Backgrounds and shadows are dropped here, so the dialog and its buttons need
+     real edges, and the chosen format takes the system's selection colours. */
+  .home-dialog {
+    border: 1.5px solid CanvasText;
+  }
+
+  .home-dialog-close,
+  .home-dialog-submit {
+    border: 1.5px solid ButtonText;
+  }
+
+  /* Not adjusted, or the browser paints a Canvas backplate behind the text; every
+     colour on it is a system colour instead. */
+  .home-type-option:has(.home-type-input:checked),
+  .home-type-option:has(.home-type-input:checked):hover {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+  }
+
+  .home-type-option:has(.home-type-input:checked) :is(.home-type-title, .home-type-hint) {
+    color: HighlightText;
+  }
+
+  .home-type-option:has(.home-type-input:focus-visible) {
+    outline-color: CanvasText;
   }
 }
 
@@ -498,12 +757,14 @@
   }
 }
 
-@keyframes home-glint {
-  from {
-    background-position: 115% 0;
+@keyframes home-first-light {
+  0%,
+  54% {
+    background-position: 125% 0;
   }
 
-  to {
+  84%,
+  100% {
     background-position: -35% 0;
   }
 }
@@ -529,5 +790,18 @@
   to {
     opacity: 0;
     transform: scale(2.8);
+  }
+}
+
+@keyframes home-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+}
+
+@keyframes home-backdrop-in {
+  from {
+    opacity: 0;
   }
 }

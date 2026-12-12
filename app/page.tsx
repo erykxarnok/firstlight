@@ -1,6 +1,5 @@
 import type { Viewport } from "next";
 import { HomeStage } from "@/components/home/home-stage";
-import { sampleRelease } from "@/content/release";
 
 export const viewport: Viewport = {
   themeColor: "#eff1eb",
@@ -9,5 +8,5 @@ export const viewport: Viewport = {
 };
 
 export default function HomePage() {
-  return <HomeStage sampleHref={`/r/${sampleRelease.slug}`} />;
+  return <HomeStage />;
 }
