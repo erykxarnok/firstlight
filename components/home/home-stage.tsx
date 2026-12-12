@@ -1,12 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
 import { SITE_NAME } from "@/lib/release";
 import { startSculpture, type SculptureController } from "./sculpture";
 import { StudioQuickStart } from "./studio-quick-start";
 
-export function HomeStage({ sampleHref }: { sampleHref: string }) {
+export function HomeStage() {
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const slotRef = useRef<HTMLDivElement>(null);
@@ -94,9 +93,6 @@ export function HomeStage({ sampleHref }: { sampleHref: string }) {
 
         <div className="home-cta-slot">
           <StudioQuickStart />
-          <Link href={sampleHref} className="home-sample-link">
-            Or see a sample release
-          </Link>
         </div>
       </main>
     </div>

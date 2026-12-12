@@ -4,14 +4,14 @@
 
 It has three screens:
 
-- **Home** (`/`) is a full-screen welcome: the headline, a 3D record you can tilt and spin, and **Open Studio**, which starts a release in a short dialog. A link below it opens a sample release.
+- **Home** (`/`) is a full-screen welcome: the headline, a 3D record you can tilt and spin, and **Open Studio**, which starts a release in a short dialog.
 - **Studio** (`/studio`) is a form for the release's details. **Publish & Get URL** gives you a link to the finished page.
 - **Release page** (`/r/<slug>`) is the public page that people see.
 
 There is no database and no sign-in. A published page travels inside its own link (see [How release links work](#how-release-links-work)), so the app deploys as a static site and every link works on any device.
 
 <p>
-  <img src="docs/home.jpg" alt="Home: the FIRSTLIGHT wordmark and the headline Your work deserves a spotlight on pale stone, above a vinyl record, a frosted lime glass box and a play button floating on a lime band, with a pale Open Studio button and a link to a sample release on dark green." width="100%">
+  <img src="docs/home.jpg" alt="Home: the FIRSTLIGHT wordmark and the headline Your work deserves a spotlight on pale stone, above a vinyl record, a frosted lime glass box and a play button floating on a lime band, with a pale Open Studio button on dark green." width="100%">
 </p>
 <p>
   <img src="docs/studio.jpg" alt="Studio: form cards for cover artwork with an uploaded image preview, a YouTube link marked Valid YouTube ID, and production credits." width="66%">
@@ -30,7 +30,6 @@ There is no database and no sign-in. A published page travels inside its own lin
   - Anything you had already typed in the Studio stays, and an empty title keeps the one there.
   - Nothing is saved until you publish. The choices are handed over in memory, not in the address, so reloading the Studio starts it blank.
   - Ctrl- or ⌘-click opens the Studio in a new tab instead, and without JavaScript the button is a plain link to it.
-- A link to the sample release.
 
 **Studio**
 
@@ -112,7 +111,7 @@ To store releases on a server instead, replace `releasePath`, `storeRelease` and
 
 ### The sample release
 
-The page at `/r/all-the-blue-hills` comes from **[`content/release.ts`](content/release.ts)**. It is rendered on the server with full metadata, and the home page's **Or see a sample release** link points to it. [`content/types.ts`](content/types.ts) documents each field.
+The page at `/r/all-the-blue-hills` comes from **[`content/release.ts`](content/release.ts)**. It is rendered on the server with full metadata. [`content/types.ts`](content/types.ts) documents each field.
 
 | Field | What it controls |
 | --- | --- |
