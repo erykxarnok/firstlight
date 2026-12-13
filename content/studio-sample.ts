@@ -5,7 +5,7 @@ import type { Draft } from "@/lib/studio-model";
  * What the Studio's "Fill Sample" button puts in each format. Both releases
  * are fictional. The videos are copyright-free placeholders (a NoCopyrightSounds
  * track and "Spring", an open movie by Blender Studio), the song's cover is a
- * sample photograph via Unsplash, the film's is drawn by the Cover Studio, and
+ * sample photograph via Unsplash, the film’s is drawn from a cover recipe, and
  * every link is a platform's home page, so the page tags them as demos.
  */
 export type StudioSample = Omit<Draft, "detailsOpen" | "slug" | "slugEdited" | "coverInput" | "sample" | "credits" | "tracks"> & {

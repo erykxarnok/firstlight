@@ -389,3 +389,13 @@ export function getStructuredData(release: Release, siteUrl: URL) {
     ? { ...base, "@type": "Movie", director: creator }
     : { ...base, "@type": "MusicRecording", byArtist: creator };
 }
+
+const LISTEN_PLATFORMS = new Set(["spotify", "apple", "ytmusic", "soundcloud"]);
+const WATCH_PLATFORMS = new Set(["youtube", "vimeo"]);
+
+/** "Listen on Spotify", "Watch on YouTube", "Visit Instagram": the main button's words for a link. */
+export function linkAction(key: string, label: string) {
+  if (LISTEN_PLATFORMS.has(key)) return `Listen on ${label}`;
+  if (WATCH_PLATFORMS.has(key)) return `Watch on ${label}`;
+  return `Visit ${label}`;
+}

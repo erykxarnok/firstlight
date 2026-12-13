@@ -6,7 +6,7 @@ It has three screens:
 
 - **Home** (`/`) is a full-screen welcome: the headline, a 3D record you can tilt and spin, and **Open Studio**, which takes you to the Studio.
 - **Studio** (`/studio`) is a workbench for the release's details, with a live preview beside it. **Publish & Get URL** gives you a link to the finished page and a QR code for it.
-- **Release page** (`/r/<slug>`) is the public page that people see, in a dark (Obsidian) or light (Alabaster) theme.
+- **Release page** (`/r/<slug>`) is the public page that people see, on a light stone (Alabaster) palette.
 
 There is no database and no sign-in. A published page travels inside its own link (see [How release links work](#how-release-links-work)), so the app deploys as a static site and every link works on any device.
 
@@ -14,8 +14,8 @@ There is no database and no sign-in. A published page travels inside its own lin
   <img src="docs/home.jpg" alt="Home: the FIRSTLIGHT wordmark and the headline Your work deserves a spotlight on pale stone, above a vinyl record, a frosted lime glass box and a play button floating on a lime band, with a pale Open Studio button on dark green." width="100%">
 </p>
 <p>
-  <img src="docs/studio.jpg" alt="Studio: the headline Shape your release above Song and Short Film format cards and the song's core details, beside a dark live preview of Midnight Echoes by Kaelen Voss with its cover on a vinyl sleeve, genre chips and a lyric highlight." width="66%">
-  <img src="docs/release.jpg" alt="Release page on a phone, in the dark theme: mountain-ridge still with viewfinder corners, the format line Short Film, 27 November 2026, 17 min, a Sample badge, the title All the Blue Hills, Directed by Maren Holt and the genres Drama and Nature." width="31%">
+  <img src="docs/studio.jpg" alt="Studio: the headline Shape your release above a Song and Short Film switch and the song's core details, beside a light live preview of Midnight Echoes by Kaelen Voss with its cover on a vinyl sleeve, a play button, genre chips and a teaser strip." width="66%">
+  <img src="docs/release.jpg" alt="Release page on a phone: a mountain-ridge still with a play button, the format line Short Film, 27 November 2026, 17 min, a Sample badge, the title All the Blue Hills, Directed by Maren Holt, the genres Drama and Nature, and the buttons Watch on YouTube and Share &amp; QR." width="31%">
 </p>
 
 ## Features
@@ -30,7 +30,7 @@ There is no database and no sign-in. A published page travels inside its own lin
 
 **Studio**
 
-- **Two formats, two drafts.** Choose Song or Short Film. Each keeps its own draft, so switching back and forth loses nothing. Drafts, and the theme you pick for the page, are kept in this browser, so a reload or a later visit picks up where you left off. **Reset** clears the current draft, after asking.
+- **Two formats, two drafts.** Choose Song or Short Film. Each keeps its own draft, so switching back and forth loses nothing. Drafts are kept in this browser, so a reload or a later visit picks up where you left off. **Reset** clears the current draft, after asking.
 - **Core details.** Title and artist (or director) are required. A missing one is flagged on the field, and the cursor jumps to the first problem. There is also a release type (Single, EP, Album… or Short Film, Documentary, Animation…) and a description with a character count:
   - Songs get a release date, with quick chips for **Out Now**, the current month and **Upcoming**.
   - Films get a release year and a runtime.
@@ -38,43 +38,44 @@ There is no database and no sign-in. A published page travels inside its own lin
 - **Optional details**, in a drawer that shows how many are filled:
   - for songs, a lyric highlight, a tracklist (up to 30 tracks, reorderable), the total duration and the label;
   - for films, a director's note, festival selections and laurels, aspect ratio, language, production studio and camera or pipeline.
-- **Cover artwork**, added in one of five ways:
+- **Cover artwork**, added in one of four ways:
   - upload a file;
   - drag one onto the card;
   - paste an image address;
-  - **Use Video Cover**, which uses the YouTube video's thumbnail;
-  - **Cover Studio**: four generated styles (Acid Eclipse, Noir Vinyl, Solar Grain and Obsidian Prism), with **New Seed** for another variation. The cover is drawn in the browser from your title, name and format. Only its style and seed go into the link, so it travels with it.
+  - **Use YouTube Cover**, which uses the YouTube video's thumbnail.
 
-  Songs use a square cover. Films choose a 2:3 poster or a 16:9 still. Uploads are scaled down in the browser before they are stored.
-- **Video.** Paste a YouTube link in any common form (`watch?v=`, `youtu.be/`, `shorts/`, `embed/`, or the bare 11-character ID) or a Vimeo link. A strip confirms the video it found and offers **Use as Cover**. Films choose the section's heading, **Watch Full Film** or **Official Trailer**.
+  **Remove** clears it. Songs use a square cover. Films choose a 2:3 poster or a 16:9 still. Uploads are scaled down in the browser before they are stored.
+- **Video.** Paste a YouTube link in any common form (`watch?v=`, `youtu.be/`, `shorts/`, `embed/`, or the bare 11-character ID) or a Vimeo link. A strip confirms the video it found and offers **Use as Cover**. Films choose the section's heading, **Watch Full Film** or **Official Trailer**. For a Vimeo film, the Studio asks Vimeo for the runtime and fills it in if the field is empty; if Vimeo can't say, it asks you to add it.
 - **Credits.** Starter rows for the format, **Add Credit**, and quick chips for common roles. Rows without both a role and a name are left out.
 - **Links** for the format's platforms:
   - songs: Spotify, Apple Music, YouTube Music, SoundCloud, Instagram, and X or an official site;
   - films: YouTube, Vimeo, Letterboxd, IMDb, Instagram, and X or an official site.
 
   Bare domains get `https://`; anything that isn't a web address is flagged.
-- **Live preview.** It updates as you type, and you choose the theme the page opens in, Obsidian or Alabaster. On a phone, the **Live Preview** button opens it as a sheet.
-- **Page address.** It follows the title, and you can edit it.
+- **Live preview.** A card that updates as you type: the cover on a record and sleeve (or in a film frame), the title and genres, the video, the story, a lyric or director's quote, laurels, a facts row whose cells open the tracklist, credits, details or specs, and the links. Its play buttons set the preview's motion going; they make no sound. Before a title or name is typed it shows stand-ins. On a phone, the **Live Preview** button opens it as a sheet that a swipe down closes.
+- **Full Page ↗** opens the release page as it stands now, and **← Studio** brings you back to the same draft.
+- **Page address.** It follows the title, and you can edit it. **Copy** copies a working link to the page.
 - **Fill Sample** fills in a complete example song or film. If the draft holds your own work, it asks first.
-- **Publish & Get URL** opens a "Your release page is live" dialog:
+- **Publish & Get URL** opens a "Live on Firstlight" dialog:
+  - a summary with the cover, title and name;
   - the link, with **Copy URL**;
   - a QR code that opens the page, with **Download QR PNG** (about 1200 pixels, for posters and stories);
-  - **Open Live Release Page** and **Back to Studio**.
+  - **Open Release Page** and **Keep Editing**.
 
   The draft stays as it is, so you can change something and publish again.
 
 **Release page**
 
-- **Theme.** It opens in the theme its author chose, Obsidian (dark) or Alabaster (light). Visitors can switch it from the top bar.
 - **Hero.**
   - The cover: a sleeve on a vinyl record for songs, and a poster or still with viewfinder corners for films.
   - A format line, such as "Song · EP · December 2026" or "Short Film · 2026 · 11 min".
   - The title, artist or "Directed by", genre chips and the description. Songs add their duration and label.
-- **Video.** A responsive player that loads lazily: YouTube's privacy-enhanced `youtube-nocookie.com` embed, or Vimeo's player with do-not-track. It sits under "Music Video", "Watch the Film" or "Official Trailer".
+  - The main link's button (for example **Listen on Spotify**) and **Share & QR**, which shows the link with **Copy URL**, a QR code and **Download QR PNG**.
+- **Theatre**, when there is a video. It shows the video's still with a play button; pressing it (or the play button on the cover) loads the player. YouTube uses its privacy-enhanced `youtube-nocookie.com` embed, and Vimeo its player with do-not-track. **Visualizer** swaps the player for a moving picture drawn from the cover; it has no sound.
 - **Songs** add the lyric highlight and the tracklist. **Films** add their selections and laurels, the director's note and the tech specs.
 - **Listen & Connect** (or **Watch & Connect**): one card per link. Each opens in a new tab.
 - **Production Credits**.
-- **Share**: opens the device's share sheet where there is one, and otherwise copies the link and confirms with a toast.
+- **Share** in the top bar: opens the device's share sheet where there is one, and otherwise copies the link and confirms with a toast.
 
 **Sample content is always labelled.** The built-in sample and anything made with **Fill Sample** show a "Sample" badge, a note under the placeholder video and a "Demo" tag on every link. Typing your own title, name or video makes the draft yours, and the badge and note go. A link to a platform's home page (for example `https://open.spotify.com`) also gets the "Demo" tag on any release, so a placeholder is never mistaken for the real thing.
 
@@ -126,8 +127,8 @@ The QR code holds the same link. If a release has so much text that its link won
 
 Three things follow from this design:
 
-- **Uploaded covers stay on your device.** An uploaded image is too large to carry in a link, so other people see the page without it; the publish dialog says so. To share a cover, paste an image address, use the video's thumbnail or make one in the Cover Studio.
-- **Generated covers travel.** A Cover Studio cover is stored as its style and seed and redrawn on each device, so it costs the link a few bytes.
+- **Uploaded covers stay on your device.** An uploaded image is too large to carry in a link, so other people see the page without it; the publish dialog says so. To share a cover, paste an image address or use the video's thumbnail.
+- **Generated covers travel.** A generated cover (the film sample uses one) is stored as its style and seed and redrawn on each device, so it costs the link a few bytes.
 - **Links are long.** They contain the whole page: the full song sample comes to about 900 characters. Use a link shortener if you need a short one.
 
 To store releases on a server instead, replace `releaseLink`, `releasePath`, `storeRelease` and `readStoredReleases` in [`lib/release.ts`](lib/release.ts) with calls to your own API.
@@ -145,7 +146,6 @@ The page at `/r/all-the-blue-hills` comes from **[`content/release.ts`](content/
 | `kind` | The release type in the format line, for example `"EP"` or `"Short Film"`. |
 | `title`, `artist`, `releaseDate`, `description` | The text on the page. `releaseDate` is free text, for example `"27 November 2026"`. |
 | `genres` | Up to three genre chips. |
-| `theme` | `"dark"` (Obsidian, the default) or `"light"` (Alabaster): the theme the page opens in. |
 | `artworkUrl`, `artworkAlt`, `artworkCredit` | The cover: a file in `public/` (for example `/artwork/ridgelines.jpg`) or an `https` URL, its alt text, and an optional photo credit shown under it. |
 | `cover` | Instead of an image, a generated cover: `{ preset: "eclipse" \| "noir" \| "solar" \| "prism", seed }`. |
 | `framing` | For films, `"poster"` (2:3) or `"still"` (16:9). Songs are always square. |
@@ -177,9 +177,9 @@ Each screen has its own palette and styles:
 
 - **Home**: [`components/home/home.css`](components/home/home.css), with classes starting `home-`. The sculpture's shape and resting pose are in [`components/home/sculpture-geometry.ts`](components/home/sculpture-geometry.ts), which both the canvas and the social card use.
 - **Studio**: [`components/studio/studio.css`](components/studio/studio.css), with classes starting `st-`. Its tokens (obsidian `#0c1a11`, lime `#c4ff3a` and the stone canvas) are at the top.
-- **Release page**: [`components/release.css`](components/release.css), with classes starting `rv-`. The Obsidian and Alabaster themes are two sets of the same variables.
+- **Release page**: [`components/release.css`](components/release.css), with classes starting `rv-`. Its Alabaster palette is a set of variables at the top.
 
-The Cover Studio's styles are drawn in [`lib/cover-art.ts`](lib/cover-art.ts).
+Generated covers are drawn in [`lib/cover-art.ts`](lib/cover-art.ts).
 
 ## Project structure
 
@@ -202,7 +202,7 @@ components/
     publish-dialog.tsx    The "live" dialog with the link and QR code
     studio-fields.tsx     Shared field, error and radio-chip pieces
     studio.css
-  release-shell.tsx       The release page's top bar and theme
+  release-shell.tsx       The release page's top bar
   release-view.tsx        The release page layout
   release.css
   stored-release.tsx      Reads a Studio release from its link or this browser
@@ -215,7 +215,7 @@ lib/
   release.ts              Slugs, video parsing, link checks, encoding, storage
   studio-model.ts         The Studio's drafts and how they become a release
   studio-draft.ts         Keeps the drafts in this browser
-  cover-art.ts            Draws the Cover Studio's covers
+  cover-art.ts            Draws generated covers
   qr.ts                   Draws QR codes
   image.ts, clipboard.ts
 public/artwork/           Sample cover
@@ -236,14 +236,14 @@ On Vercel, the site uses the project's production domain for canonical links, th
 
 - **Structure.** Semantic landmarks, one `h1` per page, and section headings for the Studio's cards and the release sections.
 - **Keyboard.** Every control works from the keyboard and shows a visible focus ring.
-- **Choices.** The Studio's formats, release types, framings, video headings, cover styles and themes are native radio buttons in labelled fieldsets, so the arrow keys move between them. Genres use `aria-pressed`, and the optional details drawer uses `aria-expanded`.
+- **Choices.** The Studio's formats, release types, framings and video headings are native radio buttons in labelled fieldsets, so the arrow keys move between them. Genres use `aria-pressed`, and the optional details drawer uses `aria-expanded`.
 - **Dialogs.** The publish dialog and the phone's preview sheet are native `<dialog>` elements: they keep focus inside, close on Escape and return focus when they close. The Studio asks before replacing or clearing a draft.
 - **Form.** Required fields and errors use `required`, `aria-invalid` and `aria-describedby`. The cursor moves to the first problem, and errors are written as what to do ("Enter a song title.").
 - **Announcements.** Toasts and the video confirmation are announced through live regions. Generated covers and QR codes have text alternatives.
 - **Touch.** On touch screens, chips, buttons and toggles are at least 44 pixels tall.
-- **Contrast.** Text meets WCAG AA contrast in both release page themes.
+- **Contrast.** Text meets WCAG AA contrast on every page.
 - **Forced colours.** In Windows High Contrast mode, gradient lettering turns to plain text, cards and buttons keep visible edges, and chosen options take the system's selection colours.
-- **Motion.** Pages use short fades and lifts. The home page's record turns and floats, the Studio's record spins and its preview tilts towards a mouse. Under `prefers-reduced-motion` all of it stops: the home record is drawn once and redrawn only when you use it.
+- **Motion.** Pages use short fades and lifts. The home page's record turns and floats, the Studio's preview moves when you press play, and the release page's cover tilts towards a mouse. Under `prefers-reduced-motion` all of it stops: the home record is drawn once and redrawn only when you use it.
 
 ## Sample content and credits
 

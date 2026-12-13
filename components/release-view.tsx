@@ -11,10 +11,13 @@ import {
   isPlaceholderLink,
   vimeoEmbedUrl,
   youtubeEmbedUrl,
+  linkAction,
+  youtubeThumbnail,
 } from "@/lib/release";
 import { CoverImage } from "./cover-image";
 import { GeneratedCover } from "./generated-cover";
 import { PlatformIcon } from "./platform-icon";
+import { HeroArt, ShareQr, Theater, type TheaterVideo } from "./release-interactive";
 import { ReleaseShell } from "./release-shell";
 
 type ReleaseViewProps = {
@@ -50,9 +53,24 @@ export function ReleaseView({ release, sharePath }: ReleaseViewProps) {
       ? { src: vimeoEmbedUrl(release.vimeoId), provider: "Vimeo" }
       : null;
 
+  const theaterId = `${ids}-theater`;
+  // A film's main button should lead somewhere to watch it, when there is such a link.
+  const primary = (release.type === "film" && links.find((link) => link.key === "youtube" || link.key === "vimeo")) || links[0];
+  const theater: TheaterVideo | null = video
+    ? {
+        provider: video.provider as TheaterVideo["provider"],
+        src: video.src,
+        title: release.videoTitle ?? `${release.title} — ${release.artist} (${video.provider} video player)`,
+        poster: release.youtubeId
+          ? youtubeThumbnail(release.youtubeId)
+          : release.artworkUrl && !release.artworkUrl.startsWith("/")
+            ? release.artworkUrl
+            : "",
+      }
+    : null;
+
   return (
     <ReleaseShell
-      theme={release.theme ?? "dark"}
       share={{
         title: `${release.title} — ${release.artist}`,
         text: release.description || `${getTypeLabel(release.type)} by ${release.artist}`,
@@ -63,26 +81,22 @@ export function ReleaseView({ release, sharePath }: ReleaseViewProps) {
         <article className="rv-stack" aria-labelledby={`${ids}-title`}>
           <section className="rv-card rv-hero">
             <figure className="rv-figure">
-              <div className="rv-artifact">
+              <HeroArt theaterId={theater ? theaterId : undefined} playLabel={theater ? `Play ${getVideoLabel(release).toLowerCase()}` : undefined}>
                 {music ? (
                   <div className="rv-vinyl">
                     <div className="rv-record" aria-hidden="true">
                       <div className="rv-record-spin" />
                     </div>
                     <div className="rv-sleeve">
-                      <ReleaseCover release={release} framing="square" sizes="232px" />
+                      <ReleaseCover release={release} framing="square" sizes="220px" />
                     </div>
                   </div>
                 ) : (
                   <div className="rv-frame" data-framing={framing}>
-                    <ReleaseCover release={release} framing={framing} sizes={framing === "poster" ? "220px" : "(min-width: 600px) 540px, calc(100vw - 80px)"} />
-                    <span className="rv-mark rv-mark-tl" aria-hidden="true" />
-                    <span className="rv-mark rv-mark-tr" aria-hidden="true" />
-                    <span className="rv-mark rv-mark-bl" aria-hidden="true" />
-                    <span className="rv-mark rv-mark-br" aria-hidden="true" />
+                    <ReleaseCover release={release} framing={framing} sizes={framing === "poster" ? "200px" : "(min-width: 760px) 360px, calc(100vw - 80px)"} />
                   </div>
                 )}
-              </div>
+              </HeroArt>
               {release.artworkCredit && release.artworkUrl ? (
                 <figcaption className="rv-credit-line">
                   <a href={release.artworkCredit.href} target="_blank" rel="noopener noreferrer">
@@ -102,59 +116,71 @@ export function ReleaseView({ release, sharePath }: ReleaseViewProps) {
                 {release.title}
               </h1>
               <p className="rv-byline">
-                {music ? null : "Directed by "}
+                {music ? null : <span className="rv-directed">Directed by </span>}
                 <strong>{release.artist}</strong>
+                {music && release.releaseDate ? <span className="rv-date"> · {release.releaseDate}</span> : null}
               </p>
               {release.genres?.length || musicChips.length ? (
-                <ul className="rv-pills rv-pills-center" aria-label="Details">
+                <ul className="rv-pills" aria-label="Details">
                   {release.genres?.map((genre) => (
-                    <li key={genre} className="rv-mood">
+                    <li key={genre} className="rv-chip">
                       {genre}
                     </li>
                   ))}
                   {musicChips.map((chip) => (
-                    <li key={chip} className="rv-meta">
+                    <li key={chip} className="rv-chip rv-chip-meta">
                       {chip}
                     </li>
                   ))}
                 </ul>
               ) : null}
               {release.description ? <p className="rv-description">{release.description}</p> : null}
+              <div className="rv-actions">
+                {primary ? (
+                  <a href={primary.href} target="_blank" rel="noopener noreferrer" className="rv-btn rv-btn-dark rv-btn-lg">
+                    {linkAction(primary.key, primary.label)}
+                    <ArrowRight aria-hidden="true" className="rv-lime size-4 shrink-0" strokeWidth={2.25} />
+                    <span className="sr-only"> (opens in a new tab{primary.demo ? "; demo link" : ""})</span>
+                  </a>
+                ) : theater ? (
+                  <a href={`#${theaterId}`} className="rv-btn rv-btn-dark rv-btn-lg">
+                    {getVideoLabel(release)}
+                    <ArrowRight aria-hidden="true" className="rv-lime size-4 shrink-0" strokeWidth={2.25} />
+                  </a>
+                ) : null}
+                <ShareQr path={sharePath} slug={release.slug} />
+              </div>
             </div>
           </section>
 
+          {theater ? (
+            <section id={theaterId} className="rv-card rv-card-tight rv-theater" aria-labelledby={`${ids}-video`}>
+              <Theater
+                video={theater}
+                cinema={!music}
+                heading={
+                  <h2 id={`${ids}-video`} className="rv-kicker">
+                    {getVideoLabel(release)}
+                  </h2>
+                }
+              />
+              {release.videoNote ? <p className="rv-note">{release.videoNote}</p> : null}
+            </section>
+          ) : null}
+
           {!music && release.laurels?.length ? (
-            <section className="rv-card rv-center" aria-labelledby={`${ids}-laurels`}>
+            <section className="rv-card" aria-labelledby={`${ids}-laurels`}>
               <h2 id={`${ids}-laurels`} className="rv-kicker">
                 Selections &amp; Laurels
               </h2>
-              <ul className="rv-pills rv-pills-center">
+              <ul className="rv-laurels">
                 {release.laurels.map((laurel) => (
                   <li key={laurel} className="rv-laurel">
-                    <Sparkles aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={2.25} />
+                    <Sparkles aria-hidden="true" className="rv-laurel-mark size-4 shrink-0" strokeWidth={2.25} />
                     {laurel}
                   </li>
                 ))}
               </ul>
-            </section>
-          ) : null}
-
-          {video ? (
-            <section className="rv-card rv-card-tight" aria-labelledby={`${ids}-video`}>
-              <h2 id={`${ids}-video`} className="rv-kicker">
-                {getVideoLabel(release)}
-              </h2>
-              <div className="rv-video">
-                <iframe
-                  src={video.src}
-                  title={release.videoTitle ?? `${release.title} — ${release.artist} (${video.provider} video player)`}
-                  loading="lazy"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
-              </div>
-              {release.videoNote ? <p className="rv-note">{release.videoNote}</p> : null}
             </section>
           ) : null}
 
@@ -172,11 +198,11 @@ export function ReleaseView({ release, sharePath }: ReleaseViewProps) {
               <h2 id={`${ids}-note`} className="rv-kicker">
                 {release.note ? "Director’s Note" : "Tech Specs"}
               </h2>
-              {release.note ? <p className="rv-prose">{release.note}</p> : null}
+              {release.note ? <p className="rv-prose">“{release.note}”</p> : null}
               {specChips.length ? (
                 <ul className="rv-pills" aria-label="Tech specs">
                   {specChips.map((chip) => (
-                    <li key={chip} className="rv-meta">
+                    <li key={chip} className="rv-chip">
                       {chip}
                     </li>
                   ))}
@@ -204,6 +230,22 @@ export function ReleaseView({ release, sharePath }: ReleaseViewProps) {
             </section>
           ) : null}
 
+          {release.credits.length ? (
+            <section className="rv-card" aria-labelledby={`${ids}-credits`}>
+              <h2 id={`${ids}-credits`} className="rv-kicker">
+                Production Credits
+              </h2>
+              <dl className="rv-credits">
+                {release.credits.map((credit, index) => (
+                  <div key={`${credit.role}-${index}`} className="rv-credit">
+                    <dt>{credit.role}</dt>
+                    <dd>{credit.name}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ) : null}
+
           {links.length ? (
             <section className="rv-card" aria-labelledby={`${ids}-links`}>
               <h2 id={`${ids}-links`} className="rv-kicker">
@@ -222,7 +264,7 @@ export function ReleaseView({ release, sharePath }: ReleaseViewProps) {
                           {link.demo ? <span className="rv-demo">Demo</span> : null}
                         </span>
                       </span>
-                      <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" strokeWidth={2.25} />
+                      <ArrowUpRight aria-hidden="true" className="size-4 shrink-0 opacity-60" strokeWidth={2.25} />
                       <span className="sr-only"> (opens in a new tab)</span>
                     </a>
                   </li>
@@ -233,27 +275,12 @@ export function ReleaseView({ release, sharePath }: ReleaseViewProps) {
               ) : null}
             </section>
           ) : null}
-
-          {release.credits.length ? (
-            <section className="rv-card" aria-labelledby={`${ids}-credits`}>
-              <h2 id={`${ids}-credits`} className="rv-kicker">
-                Production Credits
-              </h2>
-              <dl className="rv-credits">
-                {release.credits.map((credit, index) => (
-                  <div key={`${credit.role}-${index}`} className="rv-credit">
-                    <dt>{credit.role}</dt>
-                    <dd>{credit.name}</dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          ) : null}
         </article>
       </main>
 
       <footer className="rv-footer">
-        <p className="rv-footer-mark">Presented on {SITE_NAME}</p>
+        <span>Built with {SITE_NAME}</span>
+        <span aria-hidden="true">·</span>
         <Link href="/studio" className="rv-footer-link">
           Create a release page
           <ArrowRight aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={2.25} />
