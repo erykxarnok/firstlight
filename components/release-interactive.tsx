@@ -1,9 +1,8 @@
 "use client";
 
-import { Download, Play, QrCode, X } from "lucide-react";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Play, Share2, X } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { copyToClipboard } from "@/lib/clipboard";
-import { drawQr, qrModules, qrPng } from "@/lib/qr";
 import { useToast } from "./toast";
 
 /** Sent by any play button on the page; the theatre loads its video, and the cover shows it playing. */
@@ -126,16 +125,10 @@ export function Theater({ video, heading }: { video: TheaterVideo; heading: Reac
 }
 
 /** "Share & QR": the page's link to copy, and a QR code for posters. */
-export function ShareQr({ path, slug }: { path: string; slug: string }) {
+export function ShareLink({ path, slug }: { path: string; slug: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const qrCanvas = useRef<HTMLCanvasElement>(null);
   const toast = useToast();
   const [url, setUrl] = useState("");
-  const modules = useMemo(() => (url ? qrModules(url) : null), [url]);
-
-  useEffect(() => {
-    if (qrCanvas.current && modules) drawQr(qrCanvas.current, modules, 4);
-  }, [modules]);
 
   // Next keeps visited pages mounted (hidden); close the dialog when this one is left.
   useLayoutEffect(() => {
@@ -154,8 +147,8 @@ export function ShareQr({ path, slug }: { path: string; slug: string }) {
           dialog.current?.showModal();
         }}
       >
-        <QrCode aria-hidden="true" className="size-4 shrink-0" strokeWidth={2} />
-        Share &amp; QR
+        <Share2 aria-hidden="true" className="size-4 shrink-0" strokeWidth={2} />
+        Share
       </button>
       <dialog
         ref={dialog}
@@ -167,7 +160,7 @@ export function ShareQr({ path, slug }: { path: string; slug: string }) {
       >
         <div className="rv-dialog-head">
           <h2 id={`share-${slug}`} className="rv-dialog-title">
-            Share &amp; QR
+            Share this release
           </h2>
           <button type="button" className="rv-close" aria-label="Close" onClick={() => dialog.current?.close()}>
             <X aria-hidden="true" className="size-4" strokeWidth={2.25} />
@@ -183,31 +176,6 @@ export function ShareQr({ path, slug }: { path: string; slug: string }) {
             Copy Link
           </button>
         </div>
-        {modules ? (
-          <div className="rv-qr">
-            <canvas ref={qrCanvas} className="rv-qr-code" role="img" aria-label="QR code for this release page" />
-            <div className="rv-qr-text">
-              <p className="rv-qr-title">Release QR Code</p>
-              <p className="rv-note">Opens this page when scanned. Download it for posters and stories.</p>
-              <button
-                type="button"
-                className="rv-btn rv-btn-light rv-btn-sm"
-                onClick={() => {
-                  const link = document.createElement("a");
-                  link.href = qrPng(modules);
-                  link.download = `firstlight-${slug}-qr.png`;
-                  link.click();
-                  toast.show("QR code downloaded");
-                }}
-              >
-                <Download aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={2.25} />
-                Download QR PNG
-              </button>
-            </div>
-          </div>
-        ) : url ? (
-          <p className="rv-note">This link holds too much to fit in a QR code. Share the link instead.</p>
-        ) : null}
         {toast.element}
       </dialog>
     </>

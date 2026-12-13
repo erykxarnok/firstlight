@@ -968,46 +968,6 @@ html:has(.rv) body {
   border-radius: 10px;
 }
 
-.rv-qr {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 16px;
-  border: 1px solid var(--rv-border-soft);
-  border-radius: 20px;
-  background: var(--rv-inset);
-}
-
-.rv-qr-code {
-  width: 104px;
-  height: 104px;
-  flex: 0 0 104px;
-  border: 1px solid var(--rv-border);
-  border-radius: 14px;
-  background: #ffffff;
-  image-rendering: pixelated;
-}
-
-.rv-qr-text {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-}
-
-.rv-qr-title {
-  color: var(--rv-ink);
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.rv-qr-text .rv-note {
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.45;
-}
-
 /* ---------------------------------------------------------------- motion */
 
 @keyframes rv-fade-up {

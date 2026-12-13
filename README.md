@@ -15,7 +15,7 @@ There is no database and no sign-in. A published page travels inside its own lin
 </p>
 <p>
   <img src="docs/studio.jpg" alt="Studio: the headline Shape your release above a Song and Short Film switch and the song's core details, beside a light live preview of Midnight Echoes by Kaelen Voss with its cover on a vinyl sleeve, a play button, genre chips and a teaser strip." width="66%">
-  <img src="docs/release.jpg" alt="Release page on a phone: the FIRSTLIGHT wordmark alone in the top bar above a white card with a mountain-ridge still and a play button, the format line Short Film, 27 November 2026, 17 min, a Sample badge, the title All the Blue Hills, Directed by Maren Holt · Drama · Nature, the description and the buttons Watch on YouTube and Share &amp; QR." width="31%">
+  <img src="docs/release.jpg" alt="Release page on a phone: the FIRSTLIGHT wordmark alone in the top bar above a white card with a mountain-ridge still and a play button, the format line Short Film, 27 November 2026, 17 min, a Sample badge, the title All the Blue Hills, Directed by Maren Holt · Drama · Nature, the description and the buttons Watch on YouTube and Share." width="31%">
 </p>
 
 ## Features
@@ -72,7 +72,7 @@ One centred column of white cards on pale stone, under a top bar that holds the 
   - A format line, such as "Song · EP · December 2026" or "Short Film · 2026 · 11 min", and a "Sample" badge on samples.
   - The title, then the artist (or "Directed by …") and the genres on one line, then the description.
   - Pressing the cover's play button starts the video in the theatre below and slides the record out from its sleeve.
-  - The main link's button (for example **Listen on Spotify**, or **Watch on YouTube** for a film) and **Share & QR**, which shows the link with **Copy Link**, a QR code and **Download QR PNG**.
+  - The main link's button (for example **Listen on Spotify**, or **Watch on YouTube** for a film) and **Share**, which shows the link with **Copy Link**.
 - **Theatre**, when there is a video. It shows the video's still with a play button; pressing it loads the player. YouTube uses its privacy-enhanced `youtube-nocookie.com` embed, and Vimeo its player with do-not-track.
 - **Songs** add a "Liner Notes & Tracklist" card: the lyric highlight as a quote, the tracklist, and the duration and label. **Films** add a "Director's Note" card, with the specs and festival selections as small chips.
 - **Production Credits**, one row per credit.
@@ -90,7 +90,6 @@ One centred column of white cards on pale stone, under a top bar that holds the 
 - [Tailwind CSS 4](https://tailwindcss.com)
 - [Lucide](https://lucide.dev) icons
 - YouTube's privacy-enhanced embed and Vimeo's player
-- [uqr](https://github.com/unjs/uqr) for QR codes
 - Plus Jakarta Sans, Space Grotesk, Instrument Serif, Syne, Unbounded and JetBrains Mono, loaded through `next/font`
 
 There are no other runtime dependencies.
@@ -124,8 +123,6 @@ Firstlight has no server-side storage. When you publish, the Studio does three t
 The part after `#` never reaches a server. The release page decodes it in the visitor's browser and cleans it again before showing it, so a hand-made link cannot inject markup or `javascript:` URLs. If a link arrives without its data, the page uses the copy saved in that browser. With neither, it explains what is missing.
 
 Links made before compression was added (`#r=`, plain base64url JSON) still open. A browser without `CompressionStream` publishes in that older form.
-
-The release page's QR code holds the same link. If a release has so much text that its link won't fit in a QR code, the **Share & QR** dialog says so; the link itself still works.
 
 Three things follow from this design:
 
@@ -222,7 +219,6 @@ lib/
   studio-model.ts         The Studio's drafts and how they become a release
   studio-draft.ts         Keeps the drafts in this browser
   cover-art.ts            Draws generated covers
-  qr.ts                   Draws QR codes
   image.ts, clipboard.ts
 public/artwork/           Sample cover
 assets/fonts/             Fonts for the social card (SIL Open Font License)
@@ -245,7 +241,7 @@ On Vercel, the site uses the project's production domain for canonical links, th
 - **Choices.** The Studio's formats, release types, framings and video headings are native radio buttons in labelled fieldsets, so the arrow keys move between them. Genres use `aria-pressed`, and the optional details drawer uses `aria-expanded`.
 - **Dialogs.** The publish dialog and the phone's preview sheet are native `<dialog>` elements: they keep focus inside, close on Escape and return focus when they close. The Studio asks before replacing or clearing a draft.
 - **Form.** Required fields and errors use `required`, `aria-invalid` and `aria-describedby`. The cursor moves to the first problem, and errors are written as what to do ("Enter a song title.").
-- **Announcements.** Toasts and the video confirmation are announced through live regions. Generated covers and QR codes have text alternatives.
+- **Announcements.** Toasts and the video confirmation are announced through live regions. Generated covers have text alternatives.
 - **Touch.** On touch screens, chips, buttons and toggles are at least 44 pixels tall.
 - **Contrast.** Text meets WCAG AA contrast on every page.
 - **Forced colours.** In Windows High Contrast mode, gradient lettering turns to plain text, cards and buttons keep visible edges, and chosen options take the system's selection colours.
@@ -260,5 +256,4 @@ On Vercel, the site uses the project's production domain for canonical links, th
   - [DEAF KEV – Invincible](https://www.youtube.com/watch?v=J2X5mJ3HDYE), a copyright-free track from NoCopyrightSounds, in the song sample.
 
   Both are embedded from YouTube.
-- **QR codes.** Encoded with [uqr](https://github.com/unjs/uqr) (MIT License).
 - **Typefaces.** [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans), [Space Grotesk](https://github.com/floriankarsten/space-grotesk), [Instrument Serif](https://github.com/Instrument/instrument-serif), [Syne](https://gitlab.com/bonjour-monde/fonderie/syne-typeface), [Unbounded](https://github.com/googlefonts/unbounded) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), all under the SIL Open Font License 1.1.

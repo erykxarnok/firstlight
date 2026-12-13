@@ -15,7 +15,7 @@ import {
 import { CoverImage } from "./cover-image";
 import { GeneratedCover } from "./generated-cover";
 import { PlatformIcon } from "./platform-icon";
-import { HeroArt, ShareQr, Theater, type TheaterVideo } from "./release-interactive";
+import { HeroArt, ShareLink, Theater, type TheaterVideo } from "./release-interactive";
 import { ReleaseShell } from "./release-shell";
 
 type ReleaseViewProps = {
@@ -140,7 +140,7 @@ export function ReleaseView({ release, sharePath }: ReleaseViewProps) {
                   <ArrowRight aria-hidden="true" className="rv-lime size-4 shrink-0" strokeWidth={2.25} />
                 </a>
               ) : null}
-              <ShareQr path={sharePath} slug={release.slug} />
+              <ShareLink path={sharePath} slug={release.slug} />
             </div>
           </section>
 
