@@ -4,14 +4,6 @@ import { ArrowLeft, ArrowRight, Eye, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import { FORMAT_PLATFORMS, type ReleaseType } from "@/content/types";
-import {
-  finishQuickStart,
-  getQuickStart,
-  getServerQuickStart,
-  quickStartMessage,
-  subscribeQuickStart,
-  type QuickStart,
-} from "@/lib/quick-start";
 import { normalizeUrl, parseVideo, releaseLink, releaseSlug, slugify, storeRelease } from "@/lib/release";
 import { getSavedStudio, saveStudio } from "@/lib/studio-draft";
 import {
@@ -55,8 +47,6 @@ function validate(format: ReleaseType, draft: Draft): Errors {
 }
 
 export function Studio() {
-  // The format and title picked in the home page's quick start, if any.
-  const quickStart = useSyncExternalStore(subscribeQuickStart, getQuickStart, getServerQuickStart);
   // False on the server and while hydrating: saved drafts are read after that.
   const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
   const host = useSyncExternalStore(noSubscribe, () => window.location.host, () => "");
@@ -64,45 +54,20 @@ export function Studio() {
 
   const [studio, setStudio] = useState<StudioState>(createStudio);
   const [restored, setRestored] = useState(false);
-  const [takenQuickStart, setTakenQuickStart] = useState<QuickStart | null>(null);
   const [errors, setErrors] = useState<Errors>({});
   const [attempt, setAttempt] = useState(0);
   const [published, setPublished] = useState<Published | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
 
-  // ---------------------------------------------------------------- saved drafts and quick start
+  // ---------------------------------------------------------------- saved drafts
 
-  // Once in the browser, take in the saved drafts, then any quick start on top
-  // of them: its format, and its title if it has one. A quick start can also
-  // arrive later, as the router keeps the Studio (hidden) after you leave it.
+  // Once in the browser, take in the saved drafts.
   // Set while rendering, the way React suggests for state that follows a changing value.
-  if (hydrated && (!restored || quickStart !== takenQuickStart)) {
-    let next = studio;
-    if (!restored) {
-      setRestored(true);
-      next = getSavedStudio() ?? next;
-    }
-    if (quickStart !== takenQuickStart) {
-      setTakenQuickStart(quickStart);
-      if (quickStart) {
-        const { type, title } = quickStart;
-        const before = next.drafts[type];
-        const hadDraft = draftHasContent(before);
-        const draft = title ? { ...before, title, slug: "", slugEdited: false, sample: false } : before;
-        next = { ...next, format: type, drafts: { ...next.drafts, [type]: draft } };
-        toast.show(quickStartMessage(quickStart, hadDraft ? type : undefined));
-      }
-    }
-    if (next !== studio) {
-      setStudio(next);
-      setErrors({});
-    }
+  if (hydrated && !restored) {
+    setRestored(true);
+    const saved = getSavedStudio();
+    if (saved) setStudio(saved);
   }
-
-  // Once taken in, the quick start is spent: a later visit starts from the drafts.
-  useEffect(() => {
-    if (quickStart) finishQuickStart(quickStart.id);
-  }, [quickStart]);
 
   useEffect(() => {
     if (restored) saveStudio(studio);
