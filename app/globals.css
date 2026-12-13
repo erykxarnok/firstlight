@@ -1,5 +1,7 @@
 @import "tailwindcss";
 @import "../components/home/home.css";
+@import "../components/studio/studio.css";
+@import "../components/release.css";
 
 /* ----------------------------------------------------------------------------
    Design tokens
@@ -7,22 +9,16 @@
 @theme {
   --color-sage: #d4e4c8;
   --color-stone: #ecece6;
-  --color-field: #f7f7f4;
   --color-paper: #f6f7f2;
   --color-forest: #132215;
   --color-forest-hover: #1e3522;
   --color-forest-muted: #4c5e4f;
   --color-ink-soft: #243627;
   --color-lime: #b8ff1a;
-  --color-lime-deep: #9ae600;
 
   --radius-sheet: 36px;
-  --radius-sub: 22px;
-  --radius-input: 14px;
 
   --shadow-card: 0 24px 60px rgb(17 36 20 / 0.12);
-  --shadow-btn: 0 12px 28px rgb(19 34 21 / 0.2);
-  --shadow-video: 0 12px 30px rgb(19 34 21 / 0.14);
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
   /* backwards, not both: a transform kept after the animation would make the page
@@ -148,13 +144,6 @@
     }
   }
 
-  .sub-card {
-    background-color: white;
-    border: 1px solid rgb(19 34 21 / 0.06);
-    border-radius: var(--radius-sub);
-    padding: 20px;
-  }
-
   .badge {
     display: inline-flex;
     align-items: center;
@@ -169,95 +158,7 @@
     text-transform: uppercase;
   }
 
-  /* Release page: Listen & Watch rows -------------------------------------- */
-  .link-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 15px 18px;
-    border: 1px solid rgb(19 34 21 / 0.08);
-    border-radius: 18px;
-    background-color: white;
-    font-size: 14.5px;
-    font-weight: 700;
-    transition:
-      background-color 0.2s ease,
-      color 0.2s ease,
-      transform 0.18s var(--ease-out-soft);
-
-    &:hover {
-      background-color: var(--color-forest);
-      color: var(--color-paper);
-      transform: translateY(-1px);
-    }
-  }
-
-  .link-icon {
-    display: inline-flex;
-    width: 34px;
-    height: 34px;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    border-radius: 999px;
-    background-color: var(--color-stone);
-    transition:
-      background-color 0.2s ease,
-      color 0.2s ease;
-
-    .link-row:hover & {
-      background-color: rgb(255 255 255 / 0.16);
-      color: var(--color-lime);
-    }
-  }
-
-  .demo-tag {
-    flex-shrink: 0;
-    padding: 3px 8px;
-    border-radius: 999px;
-    background-color: var(--color-stone);
-    color: var(--color-forest-muted);
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-
-    .link-row:hover & {
-      background-color: rgb(255 255 255 / 0.14);
-      color: var(--color-lime);
-    }
-  }
-
   /* Buttons ---------------------------------------------------------------- */
-  .btn-primary {
-    display: inline-flex;
-    width: 100%;
-    height: 58px;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding-inline: 24px;
-    border-radius: 999px;
-    background-color: var(--color-forest);
-    color: var(--color-paper);
-    font-size: 15.5px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    box-shadow: var(--shadow-btn);
-    transition:
-      transform 0.18s var(--ease-out-soft),
-      background-color 0.2s ease;
-
-    &:hover {
-      background-color: var(--color-forest-hover);
-      transform: translateY(-1px);
-    }
-    &:active {
-      transform: scale(0.98);
-    }
-  }
-
   .btn-pill {
     display: inline-flex;
     height: 38px;
@@ -295,58 +196,5 @@
       background-color: var(--color-forest-hover);
       color: white;
     }
-  }
-
-  .btn-pill-lime {
-    border-color: rgb(19 34 21 / 0.14);
-    background-color: var(--color-lime);
-
-    &:hover {
-      background-color: var(--color-lime-deep);
-    }
-  }
-
-  /* Form fields ------------------------------------------------------------ */
-  .field-label {
-    display: block;
-    margin-bottom: 6px;
-    font-size: 12px;
-    font-weight: 700;
-  }
-
-  .input-ctrl {
-    width: 100%;
-    padding: 11px 14px;
-    border: 1.5px solid rgb(19 34 21 / 0.1);
-    border-radius: var(--radius-input);
-    background-color: var(--color-field);
-    font-size: 14px;
-    font-weight: 500;
-    transition:
-      border-color 0.2s ease,
-      box-shadow 0.2s ease,
-      background-color 0.2s ease;
-
-    &:hover {
-      border-color: rgb(19 34 21 / 0.24);
-    }
-    &:focus {
-      outline: none;
-      border-color: var(--color-forest);
-      background-color: white;
-      box-shadow: 0 0 0 3px rgb(184 255 26 / 0.45);
-    }
-    &[aria-invalid="true"] {
-      border-color: #a33a2b;
-    }
-    &::placeholder {
-      color: rgb(76 94 79 / 0.72);
-    }
-  }
-
-  textarea.input-ctrl {
-    min-height: 84px;
-    resize: vertical;
-    line-height: 1.5;
   }
 }

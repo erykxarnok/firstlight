@@ -5,8 +5,8 @@
 It has three screens:
 
 - **Home** (`/`) is a full-screen welcome: the headline, a 3D record you can tilt and spin, and **Open Studio**, which starts a release in a short dialog.
-- **Studio** (`/studio`) is a form for the release's details. **Publish & Get URL** gives you a link to the finished page.
-- **Release page** (`/r/<slug>`) is the public page that people see.
+- **Studio** (`/studio`) is a workbench for the release's details, with a live preview beside it. **Publish & Get URL** gives you a link to the finished page and a QR code for it.
+- **Release page** (`/r/<slug>`) is the public page that people see, in a dark (Obsidian) or light (Alabaster) theme.
 
 There is no database and no sign-in. A published page travels inside its own link (see [How release links work](#how-release-links-work)), so the app deploys as a static site and every link works on any device.
 
@@ -14,8 +14,8 @@ There is no database and no sign-in. A published page travels inside its own lin
   <img src="docs/home.jpg" alt="Home: the FIRSTLIGHT wordmark and the headline Your work deserves a spotlight on pale stone, above a vinyl record, a frosted lime glass box and a play button floating on a lime band, with a pale Open Studio button on dark green." width="100%">
 </p>
 <p>
-  <img src="docs/studio.jpg" alt="Studio: form cards for cover artwork with an uploaded image preview, a YouTube link marked Valid YouTube ID, and production credits." width="66%">
-  <img src="docs/release.jpg" alt="Release page on a phone: mountain-ridge cover photo, Short Film and Sample badges, the title All the Blue Hills and the director Maren Holt." width="31%">
+  <img src="docs/studio.jpg" alt="Studio: the headline Shape your release above Song and Short Film format cards and the song's core details, beside a dark live preview of Midnight Echoes by Kaelen Voss with its cover on a vinyl sleeve, genre chips and a lyric highlight." width="66%">
+  <img src="docs/release.jpg" alt="Release page on a phone, in the dark theme: mountain-ridge still with viewfinder corners, the format line Short Film, 27 November 2026, 17 min, a Sample badge, the title All the Blue Hills, Directed by Maren Holt and the genres Drama and Nature." width="31%">
 </p>
 
 ## Features
@@ -27,39 +27,61 @@ There is no database and no sign-in. A published page travels inside its own lin
 - A record sculpture drawn in 3D on a canvas: a vinyl, a frosted glass box and a play button. Drag it to tilt it; click it, or press Enter or Space, to spin it faster. Clicking the wordmark straightens it.
 - The sculpture stops animating while you are on another page, and holds still under `prefers-reduced-motion`.
 - **Open Studio** opens a quick start: choose Music Release or Film Release and type a working title. **Create Release Draft** opens the Studio with both filled in, and a short message confirms it.
-  - Anything you had already typed in the Studio stays, and an empty title keeps the one there.
-  - Nothing is saved until you publish. The choices are handed over in memory, not in the address, so reloading the Studio starts it blank.
+  - The format and title are applied on top of the draft already in the Studio: anything you had typed stays, and an empty title keeps the one there.
+  - The choices are handed over in memory, not in the address, so a reload or the Back button doesn't apply them twice.
   - Ctrl- or ⌘-click opens the Studio in a new tab instead, and without JavaScript the button is a plain link to it.
 
 **Studio**
 
-- Choose a format, Music Release or Short Film. It sets the page's labels, such as "Official Video" or "Official Screening".
-- Enter a title, artist or director, release date and description. Title and artist are required; a missing one is flagged on the field and the cursor jumps to it.
-- Add cover artwork in one of four ways:
+- **Two formats, two drafts.** Choose Song or Short Film. Each keeps its own draft, so switching back and forth loses nothing. Drafts, and the theme you pick for the page, are kept in this browser, so a reload or a later visit picks up where you left off. **Reset** clears the current draft, after asking.
+- **Core details.** Title and artist (or director) are required. A missing one is flagged on the field, and the cursor jumps to the first problem. There is also a release type (Single, EP, Album… or Short Film, Documentary, Animation…) and a description with a character count:
+  - Songs get a release date, with quick chips for **Out Now**, the current month and **Upcoming**.
+  - Films get a release year and a runtime.
+  - Pick up to three genres from the chips, or add your own tags.
+- **Optional details**, in a drawer that shows how many are filled:
+  - for songs, a lyric highlight, a tracklist (up to 30 tracks, reorderable), the total duration and the label;
+  - for films, a director's note, festival selections and laurels, aspect ratio, language, production studio and camera or pipeline.
+- **Cover artwork**, added in one of five ways:
   - upload a file;
-  - drag one onto the box;
+  - drag one onto the card;
   - paste an image address;
-  - press **Use YouTube Cover** to use the video's thumbnail.
+  - **Use Video Cover**, which uses the YouTube video's thumbnail;
+  - **Cover Studio**: four generated styles (Acid Eclipse, Noir Vinyl, Solar Grain and Obsidian Prism), with **New Seed** for another variation. The cover is drawn in the browser from your title, name and format. Only its style and seed go into the link, so it travels with it.
 
-  Uploads are scaled down in the browser before they are stored.
-- Paste a YouTube link in any common form (`watch?v=`, `youtu.be/`, `shorts/`, `embed/`, or the bare 11-character ID). A badge confirms when the video ID is recognised.
-- Add or remove production credits. Rows without both a role and a name are left out.
-- Add links for Spotify, Apple Music, YouTube, Instagram and X or an official website. Bare domains get `https://`; anything that isn't a web address is flagged.
-- See a live preview of the page's address as you type the title.
-- **Fill Sample** fills in a complete example release.
-- **Publish & Get URL** opens a "Your Release Page Is Live" dialog with **Copy Link**, **Open Release Page** and **Edit Details**. The form keeps its values, so you can change something and publish again.
+  Songs use a square cover. Films choose a 2:3 poster or a 16:9 still. Uploads are scaled down in the browser before they are stored.
+- **Video.** Paste a YouTube link in any common form (`watch?v=`, `youtu.be/`, `shorts/`, `embed/`, or the bare 11-character ID) or a Vimeo link. A strip confirms the video it found and offers **Use as Cover**. Films choose the section's heading, **Watch Full Film** or **Official Trailer**.
+- **Credits.** Starter rows for the format, **Add Credit**, and quick chips for common roles. Rows without both a role and a name are left out.
+- **Links** for the format's platforms:
+  - songs: Spotify, Apple Music, YouTube Music, SoundCloud, Instagram, and X or an official site;
+  - films: YouTube, Vimeo, Letterboxd, IMDb, Instagram, and X or an official site.
+
+  Bare domains get `https://`; anything that isn't a web address is flagged.
+- **Live preview.** It updates as you type, and you choose the theme the page opens in, Obsidian or Alabaster. On a phone, the **Live Preview** button opens it as a sheet.
+- **Page address.** It follows the title, and you can edit it.
+- **Fill Sample** fills in a complete example song or film. If the draft holds your own work, it asks first.
+- **Publish & Get URL** opens a "Your release page is live" dialog:
+  - the link, with **Copy URL**;
+  - a QR code that opens the page, with **Download QR PNG** (about 1200 pixels, for posters and stories);
+  - **Open Live Release Page** and **Back to Studio**.
+
+  The draft stays as it is, so you can change something and publish again.
 
 **Release page**
 
-- Cover, format badge, date, title, artist and description.
-- A responsive YouTube player, using the privacy-enhanced `youtube-nocookie.com` embed. It loads lazily.
-- **Listen & Watch**: one row per link. Each opens in a new tab.
+- **Theme.** It opens in the theme its author chose, Obsidian (dark) or Alabaster (light). Visitors can switch it from the top bar.
+- **Hero.**
+  - The cover: a sleeve on a vinyl record for songs, and a poster or still with viewfinder corners for films.
+  - A format line, such as "Song · EP · December 2026" or "Short Film · 2026 · 11 min".
+  - The title, artist or "Directed by", genre chips and the description. Songs add their duration and label.
+- **Video.** A responsive player that loads lazily: YouTube's privacy-enhanced `youtube-nocookie.com` embed, or Vimeo's player with do-not-track. It sits under "Music Video", "Watch the Film" or "Official Trailer".
+- **Songs** add the lyric highlight and the tracklist. **Films** add their selections and laurels, the director's note and the tech specs.
+- **Listen & Connect** (or **Watch & Connect**): one card per link. Each opens in a new tab.
 - **Production Credits**.
 - **Share**: opens the device's share sheet where there is one, and otherwise copies the link and confirms with a toast.
 
-**Sample content is always labelled.** The built-in sample and anything made with **Fill Sample** show a "Sample" badge, a note under the placeholder video and a "Demo" tag on every link. A link to a platform's home page (for example `https://open.spotify.com`) also gets the "Demo" tag on any release, so a placeholder is never mistaken for the real thing.
+**Sample content is always labelled.** The built-in sample and anything made with **Fill Sample** show a "Sample" badge, a note under the placeholder video and a "Demo" tag on every link. Typing your own title, name or video makes the draft yours, and the badge and note go. A link to a platform's home page (for example `https://open.spotify.com`) also gets the "Demo" tag on any release, so a placeholder is never mistaken for the real thing.
 
-**Search and social.** The home page and Studio share a generated Open Graph card: the home page's headline beside its record sculpture, drawn from the same geometry as the canvas. The sample release page uses its cover art as the card and adds schema.org data. The app also generates the favicon and app icons, `robots.txt` and `sitemap.xml`. Pages made in the Studio are marked `noindex`.
+**Search and social.** The home page and Studio share a generated Open Graph card: the home page's headline beside its record sculpture, drawn from the same geometry as the canvas. The sample release page uses its cover art as the card and adds schema.org data, genres included. The app also generates the favicon and app icons, `robots.txt` and `sitemap.xml`. Pages made in the Studio are marked `noindex`.
 
 ## Built with
 
@@ -67,8 +89,9 @@ There is no database and no sign-in. A published page travels inside its own lin
 - React 19 and TypeScript
 - [Tailwind CSS 4](https://tailwindcss.com)
 - [Lucide](https://lucide.dev) icons
-- YouTube's privacy-enhanced embed
-- Plus Jakarta Sans, Space Grotesk, Instrument Serif, Syne and Unbounded, loaded through `next/font`
+- YouTube's privacy-enhanced embed and Vimeo's player
+- [uqr](https://github.com/unjs/uqr) for QR codes
+- Plus Jakarta Sans, Space Grotesk, Instrument Serif, Syne, Unbounded and JetBrains Mono, loaded through `next/font`
 
 There are no other runtime dependencies.
 
@@ -94,18 +117,23 @@ Open [http://localhost:3000](http://localhost:3000). The page reloads as you edi
 
 Firstlight has no server-side storage. When you publish, the Studio does three things:
 
-1. It cleans the release data: it trims text, checks the YouTube ID and keeps only `http(s)` links and images.
-2. It encodes the data as base64url JSON in the link's fragment: `/r/midnight-echoes#r=eyJzbHVnIjoi…`.
+1. It cleans the release data. It trims text, caps lengths, checks the video ID and keeps only `http(s)` links and images.
+2. It compresses the data with the browser's built-in deflate (`CompressionStream`) and puts it in the link's fragment as base64url: `/r/midnight-echoes#z=…`.
 3. It saves a copy in the browser's `localStorage`.
 
 The part after `#` never reaches a server. The release page decodes it in the visitor's browser and cleans it again before showing it, so a hand-made link cannot inject markup or `javascript:` URLs. If a link arrives without its data, the page uses the copy saved in that browser. With neither, it explains what is missing.
 
-Two things follow from this design:
+Links made before compression was added (`#r=`, plain base64url JSON) still open. A browser without `CompressionStream` publishes in that older form.
 
-- **Uploaded covers stay on your device.** An uploaded image is too large to carry in a link, so other people see the page without it; the publish dialog says so. To share a cover, paste an image address or use the YouTube thumbnail.
-- **Links are long.** They contain the whole page. Use a link shortener if you need a short one.
+The QR code holds the same link. If a release has so much text that its link won't fit in a QR code, the dialog says so; the link itself still works.
 
-To store releases on a server instead, replace `releasePath`, `storeRelease` and `readStoredReleases` in [`lib/release.ts`](lib/release.ts) with calls to your own API.
+Three things follow from this design:
+
+- **Uploaded covers stay on your device.** An uploaded image is too large to carry in a link, so other people see the page without it; the publish dialog says so. To share a cover, paste an image address, use the video's thumbnail or make one in the Cover Studio.
+- **Generated covers travel.** A Cover Studio cover is stored as its style and seed and redrawn on each device, so it costs the link a few bytes.
+- **Links are long.** They contain the whole page: the full song sample comes to about 900 characters. Use a link shortener if you need a short one.
+
+To store releases on a server instead, replace `releaseLink`, `releasePath`, `storeRelease` and `readStoredReleases` in [`lib/release.ts`](lib/release.ts) with calls to your own API.
 
 ## Customising
 
@@ -116,38 +144,45 @@ The page at `/r/all-the-blue-hills` comes from **[`content/release.ts`](content/
 | Field | What it controls |
 | --- | --- |
 | `slug` | The page address, `/r/<slug>`. |
-| `type` | `"film"` or `"music"`. Switches labels such as "Short Film" or "Music Release" and "Official Screening" or "Official Video", plus the metadata type. |
+| `type` | `"film"` or `"music"`. Switches the cover framing, the page's labels and the metadata type. |
+| `kind` | The release type in the format line, for example `"EP"` or `"Short Film"`. |
 | `title`, `artist`, `releaseDate`, `description` | The text on the page. `releaseDate` is free text, for example `"27 November 2026"`. |
+| `genres` | Up to three genre chips. |
+| `theme` | `"dark"` (Obsidian, the default) or `"light"` (Alabaster): the theme the page opens in. |
 | `artworkUrl`, `artworkAlt`, `artworkCredit` | The cover: a file in `public/` (for example `/artwork/ridgelines.jpg`) or an `https` URL, its alt text, and an optional photo credit shown under it. |
-| `youtubeId`, `videoTitle`, `videoNote` | The 11-character YouTube ID (from `watch?v=WhWc3b3KhnY`, it is `WhWc3b3KhnY`), the player's accessible name and an optional caption. The video's owner must allow embedding. |
+| `cover` | Instead of an image, a generated cover: `{ preset: "eclipse" \| "noir" \| "solar" \| "prism", seed }`. |
+| `framing` | For films, `"poster"` (2:3) or `"still"` (16:9). Songs are always square. |
+| `youtubeId` or `vimeoId`, `videoTitle`, `videoLabel`, `videoNote` | The video: the 11-character YouTube ID (from `watch?v=WhWc3b3KhnY`, it is `WhWc3b3KhnY`) or a Vimeo ID, the player's accessible name, the section heading and an optional caption. The video's owner must allow embedding. |
+| `highlight`, `tracks`, `duration`, `label` | Songs: the lyric highlight, the tracklist (`{ title, duration }`), the total duration and the label. |
+| `runtime`, `note`, `laurels`, `specs` | Films: the runtime in minutes, the director's note, festival selections, and `{ aspectRatio, language, studio, pipeline }`. |
 | `credits` | Role and name pairs, in billing order. |
-| `links` | `spotify`, `apple`, `youtube`, `instagram`, `website`. Leave one out to hide its row. |
+| `links` | Any of `spotify`, `apple`, `ytmusic`, `youtube`, `soundcloud`, `vimeo`, `letterboxd`, `imdb`, `instagram`, `website`. Leave one out to hide its card. |
 | `sample` | Shows the "Sample" badge and tags every link "Demo". Set it to `false` for a real release. |
 
 Covers in `public/` go through `next/image`. A hosted cover is shown as is; to optimise hosted images too, add their host to `images.remotePatterns` in [`next.config.ts`](next.config.ts).
 
 ### Fill Sample
 
-What **Fill Sample** puts in the Studio is in [`content/studio-sample.ts`](content/studio-sample.ts).
+What **Fill Sample** puts in the Studio, one release per format, is in [`content/studio-sample.ts`](content/studio-sample.ts). The format's release types, genres and quick credit roles are in `FORMAT_CONFIG` in [`lib/studio-model.ts`](lib/studio-model.ts).
 
 ### Look and feel
 
-Colours, radii, shadows and animations are design tokens in the `@theme` block of [`app/globals.css`](app/globals.css):
+Colours, radii, shadows and animations shared by the site are design tokens in the `@theme` block of [`app/globals.css`](app/globals.css):
 
 - sage `#d4e4c8`
 - stone `#ecece6`
 - forest `#132215`
 - lime `#b8ff1a`
 
-Shared pieces are small CSS classes in the same file:
+The same file holds a few shared classes, such as `.sheet`, `.badge` and `.btn-pill`. The typefaces are set in [`app/layout.tsx`](app/layout.tsx).
 
-- `.sheet`, `.sub-card`
-- `.btn-primary`, `.btn-pill`
-- `.input-ctrl`, `.link-row`
+Each screen has its own palette and styles:
 
-The typefaces are set in [`app/layout.tsx`](app/layout.tsx).
+- **Home**: [`components/home/home.css`](components/home/home.css), with classes starting `home-`. The sculpture's shape and resting pose are in [`components/home/sculpture-geometry.ts`](components/home/sculpture-geometry.ts), which both the canvas and the social card use.
+- **Studio**: [`components/studio/studio.css`](components/studio/studio.css), with classes starting `st-`. Its tokens (obsidian `#0c1a11`, lime `#c4ff3a` and the stone canvas) are at the top.
+- **Release page**: [`components/release.css`](components/release.css), with classes starting `rv-`. The Obsidian and Alabaster themes are two sets of the same variables.
 
-The home page has its own palette and styles in [`components/home/home.css`](components/home/home.css); its classes start with `home-`. The sculpture's shape and resting pose are in [`components/home/sculpture-geometry.ts`](components/home/sculpture-geometry.ts), which both the canvas and the social card use.
+The Cover Studio's styles are drawn in [`lib/cover-art.ts`](lib/cover-art.ts).
 
 ## Project structure
 
@@ -163,16 +198,28 @@ app/
   icon.svg, favicon.ico, apple-icon.png, robots.ts, sitemap.ts
 components/
   home/                   Home stage, canvas sculpture, Studio quick start and their styles
-  studio/                 Studio form and publish dialog
+  studio/
+    studio.tsx            The Studio: drafts, validation, publishing, layout
+    details-card.tsx, cover-card.tsx, video-card.tsx, credits-card.tsx, links-card.tsx
+    live-preview.tsx      The preview stage and the phone's preview sheet
+    publish-dialog.tsx    The "live" dialog with the link and QR code
+    studio-fields.tsx     Shared field, error and radio-chip pieces
+    studio.css
+  release-shell.tsx       The release page's top bar and theme
   release-view.tsx        The release page layout
+  release.css
   stored-release.tsx      Reads a Studio release from its link or this browser
-  share-button.tsx, toast.tsx, cover-image.tsx, …
+  generated-cover.tsx, platform-icon.tsx, share-button.tsx, toast.tsx, cover-image.tsx, …
 content/
   release.ts              ← the sample release
   studio-sample.ts        ← what Fill Sample fills in
   types.ts                What each field means
 lib/
-  release.ts              Slugs, YouTube parsing, link checks, encoding, storage
+  release.ts              Slugs, video parsing, link checks, encoding, storage
+  studio-model.ts         The Studio's drafts and how they become a release
+  studio-draft.ts         Keeps the drafts in this browser
+  cover-art.ts            Draws the Cover Studio's covers
+  qr.ts                   Draws QR codes
   quick-start.ts          Hands the home page's quick start to the Studio
   image.ts, clipboard.ts
 public/artwork/           Sample cover
@@ -191,23 +238,25 @@ On Vercel, the site uses the project's production domain for canonical links, th
 
 ## Accessibility
 
-- **Structure.** Semantic landmarks, one `h1` per page, and section headings for the form cards and release sections.
+- **Structure.** Semantic landmarks, one `h1` per page, and section headings for the Studio's cards and the release sections.
 - **Keyboard.** Every control works from the keyboard and shows a visible focus ring.
-- **Dialogs.** The publish dialog and the home page's quick start are native `<dialog>` elements: they keep focus inside, close on Escape and return focus when they close. The quick start's formats are a radio group, so the arrow keys move between them.
-- **Form.** Required fields and errors use `required`, `aria-invalid` and `aria-describedby`, and the cursor moves to the first problem.
-- **Toggles.** The Studio's format toggle and the home page's record use `aria-pressed`; the record works with Enter and Space, and its canvas is hidden from screen readers. Credit inputs have their own labels.
-- **Announcements.** Toasts and the "Valid YouTube ID" badge are announced through live regions.
-- **Contrast.** Text meets WCAG AA contrast.
-- **Forced colours.** In Windows High Contrast mode the home page's gradient lettering turns to plain text, the quick start's card and buttons keep visible edges, and the chosen format takes the system's selection colours.
-- **Motion.** Pages use short fades and lifts; the home page's record turns and floats, and its wordmark has a slow sheen. Under `prefers-reduced-motion` all of it stops: the record is drawn once and redrawn only when you use it.
+- **Choices.** The Studio's formats, release types, framings, video headings, cover styles and themes are native radio buttons in labelled fieldsets, so the arrow keys move between them. Genres use `aria-pressed`, and the optional details drawer uses `aria-expanded`.
+- **Dialogs.** The publish dialog, the phone's preview sheet and the home page's quick start are native `<dialog>` elements: they keep focus inside, close on Escape and return focus when they close. The Studio asks before replacing or clearing a draft.
+- **Form.** Required fields and errors use `required`, `aria-invalid` and `aria-describedby`. The cursor moves to the first problem, and errors are written as what to do ("Enter a song title.").
+- **Announcements.** Toasts and the video confirmation are announced through live regions. Generated covers and QR codes have text alternatives.
+- **Touch.** On touch screens, chips, buttons and toggles are at least 44 pixels tall.
+- **Contrast.** Text meets WCAG AA contrast in both release page themes.
+- **Forced colours.** In Windows High Contrast mode, gradient lettering turns to plain text, cards and buttons keep visible edges, and chosen options take the system's selection colours.
+- **Motion.** Pages use short fades and lifts. The home page's record turns and floats, the Studio's record spins and its preview tilts towards a mouse. Under `prefers-reduced-motion` all of it stops: the home record is drawn once and redrawn only when you use it.
 
 ## Sample content and credits
 
-- **Releases.** *All the Blue Hills*, *Midnight Echoes* and their people are fictional. Their streaming links point to each platform's home page and are tagged "Demo".
+- **Releases.** *All the Blue Hills*, *Midnight Echoes*, *Glass Meridian*, their people and their festivals are fictional. Their streaming links point to each platform's home page and are tagged "Demo".
 - **Sample cover photographs.** Via [Unsplash](https://unsplash.com), used under the [Unsplash License](https://unsplash.com/license).
 - **Placeholder videos.**
-  - [*Spring*](https://www.youtube.com/watch?v=WhWc3b3KhnY), an open movie by Blender Studio, on the sample release.
-  - [DEAF KEV – Invincible](https://www.youtube.com/watch?v=J2X5mJ3HDYE), a copyright-free track from NoCopyrightSounds, in Fill Sample.
+  - [*Spring*](https://www.youtube.com/watch?v=WhWc3b3KhnY), an open movie by Blender Studio, on the sample release and the film sample.
+  - [DEAF KEV – Invincible](https://www.youtube.com/watch?v=J2X5mJ3HDYE), a copyright-free track from NoCopyrightSounds, in the song sample.
 
   Both are embedded from YouTube.
-- **Typefaces.** [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans), [Space Grotesk](https://github.com/floriankarsten/space-grotesk), [Instrument Serif](https://github.com/Instrument/instrument-serif), [Syne](https://gitlab.com/bonjour-monde/fonderie/syne-typeface) and [Unbounded](https://github.com/googlefonts/unbounded), all under the SIL Open Font License 1.1.
+- **QR codes.** Encoded with [uqr](https://github.com/unjs/uqr) (MIT License).
+- **Typefaces.** [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans), [Space Grotesk](https://github.com/floriankarsten/space-grotesk), [Instrument Serif](https://github.com/Instrument/instrument-serif), [Syne](https://gitlab.com/bonjour-monde/fonderie/syne-typeface), [Unbounded](https://github.com/googlefonts/unbounded) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), all under the SIL Open Font License 1.1.

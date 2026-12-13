@@ -3,59 +3,95 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useSyncExternalStore } from "react";
-import { decodeRelease, readStoredReleases, releasePath } from "@/lib/release";
+import type { Release } from "@/content/types";
+import { decodeCompressedRelease, decodeRelease, readStoredReleases, releasePath } from "@/lib/release";
 import { ReleaseView } from "./release-view";
 import { SiteFooter } from "./site-footer";
 
-const SERVER = "server";
+/** What the link's #fragment holds, once read. */
+type LinkState = { status: "server" } | { status: "reading" } | { status: "read"; hash: string; release: Release | null };
+
+const SERVER: LinkState = { status: "server" };
+const READING: LinkState = { status: "reading" };
+
+// Compressed links (#z=) decode asynchronously; each fragment is decoded once
+// and kept here, so the snapshot below stays the same object between renders.
+const decoded = new Map<string, LinkState>();
+const listeners = new Set<() => void>();
+
+function readLink(hash: string): LinkState {
+  const known = decoded.get(hash);
+  if (known) return known;
+  const params = new URLSearchParams(hash.slice(1));
+  const compressed = params.get("z");
+  const plain = params.get("r");
+  let state: LinkState;
+  if (compressed) {
+    state = READING;
+    void decodeCompressedRelease(compressed).then((release) => {
+      decoded.set(hash, { status: "read", hash, release });
+      for (const listener of listeners) listener();
+    });
+  } else {
+    state = { status: "read", hash, release: plain ? decodeRelease(plain) : null };
+  }
+  decoded.set(hash, state);
+  return state;
+}
 
 function subscribe(onChange: () => void) {
+  listeners.add(onChange);
   window.addEventListener("hashchange", onChange);
   window.addEventListener("storage", onChange);
   return () => {
+    listeners.delete(onChange);
     window.removeEventListener("hashchange", onChange);
     window.removeEventListener("storage", onChange);
   };
 }
 
-/** The link's #r= data. Strings compare by value, so this snapshot is stable. */
-const getHash = () => window.location.hash;
+const getLink = () => readLink(window.location.hash);
+const getServerLink = () => SERVER;
 
 /**
- * A release made in the Studio. It is read from the link itself (#r=…), so
- * the link works on any device, or else from this browser's saved releases.
+ * A release made in the Studio. It is read from the link itself (#z=… or the
+ * older #r=…), so the link works on any device, or else from this browser's
+ * saved releases.
  */
 export function StoredRelease({ slug }: { slug: string }) {
-  const hash = useSyncExternalStore(subscribe, getHash, () => SERVER);
+  const link = useSyncExternalStore(subscribe, getLink, getServerLink);
 
-  const release = useMemo(() => {
-    if (hash === SERVER) return undefined;
-    const data = new URLSearchParams(hash.slice(1)).get("r");
-    const fromLink = data ? decodeRelease(data) : null;
+  const found = useMemo(() => {
+    if (link.status !== "read") return undefined;
     const saved = readStoredReleases().find((r) => r.slug === slug) ?? null;
-    if (fromLink?.slug !== slug) return saved;
+    const fromLink = link.release;
+    if (fromLink?.slug !== slug) return saved ? { release: saved, sharePath: releasePath(saved) } : null;
+    // Share the link as it came, rather than encoding it again.
+    const sharePath = `/r/${slug}${link.hash}`;
     // Uploaded covers are too large for the link; the device that made the
     // release still has the cover in its saved copy.
     if (!fromLink.artworkUrl && saved?.artworkUrl.startsWith("data:")) {
-      return { ...fromLink, artworkUrl: saved.artworkUrl };
+      return { release: { ...fromLink, artworkUrl: saved.artworkUrl }, sharePath };
     }
-    return fromLink;
-  }, [hash, slug]);
+    return { release: fromLink, sharePath };
+  }, [link, slug]);
 
-  // Before the browser has read the link: an empty sheet of the same shape.
-  if (release === undefined) {
+  // Before the browser has read the link: an empty page of the same shape.
+  if (found === undefined) {
     return (
-      <div className="mx-auto max-w-170 px-4 pt-6 pb-14" aria-busy="true">
-        <div className="mb-4 h-[38px]" />
-        <div className="sheet p-5 sm:p-6">
-          <div className="aspect-16/10 rounded-[26px] bg-white/50" />
-          <p className="sr-only">Loading release…</p>
+      <div className="rv" data-theme="dark" aria-busy="true">
+        <div className="rv-bar">
+          <div className="rv-bar-inner h-[38px]" />
         </div>
+        <main className="rv-main">
+          <div className="rv-card h-[420px]" />
+          <p className="sr-only">Loading release…</p>
+        </main>
       </div>
     );
   }
 
-  if (release === null) {
+  if (found === null) {
     return (
       <div className="mx-auto max-w-170 animate-page-in px-4 pt-6 pb-14">
         <header className="mb-4">
@@ -88,5 +124,5 @@ export function StoredRelease({ slug }: { slug: string }) {
     );
   }
 
-  return <ReleaseView release={release} sharePath={releasePath(release)} />;
+  return <ReleaseView release={found.release} sharePath={found.sharePath} />;
 }

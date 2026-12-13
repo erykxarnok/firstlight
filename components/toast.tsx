@@ -9,9 +9,10 @@ let lastToastId = 0;
 /**
  * A small confirmation pill at the bottom of the screen. The message is also
  * announced to screen readers through a polite live region. Pass a message to
- * show one as soon as the component appears.
+ * show one as soon as the component appears, and `aboveFab` to keep it clear of
+ * a floating button.
  */
-export function useToast(initialMessage?: string) {
+export function useToast(initialMessage?: string, options: { aboveFab?: boolean } = {}) {
   const [toast, setToast] = useState<{ message: string; id: number } | null>(() =>
     initialMessage ? { message: initialMessage, id: 0 } : null,
   );
@@ -28,7 +29,14 @@ export function useToast(initialMessage?: string) {
   const show = useCallback((message: string) => setToast({ message, id: ++lastToastId }), []);
 
   const element = (
-    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-[200] flex justify-center px-4">
+    <div
+      role="status"
+      aria-live="polite"
+      className={`pointer-events-none fixed inset-x-0 z-[200] flex justify-center px-4 ${
+        // The Studio's floating Live Preview button sits at the bottom on phones and tablets.
+        options.aboveFab ? "bottom-[calc(env(safe-area-inset-bottom,0px)+84px)] min-[1060px]:bottom-6" : "bottom-6"
+      }`}
+    >
       {toast ? (
         <p
           key={toast.id}
