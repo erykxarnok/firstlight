@@ -1,12 +1,12 @@
 "use client";
 
-import { Download, Pause, Play, QrCode, X } from "lucide-react";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { Download, Play, QrCode, X } from "lucide-react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { copyToClipboard } from "@/lib/clipboard";
 import { drawQr, qrModules, qrPng } from "@/lib/qr";
 import { useToast } from "./toast";
 
-/** Sent by the hero's play button; the theater starts its video. */
+/** Sent by any play button on the page; the theatre loads its video, and the cover shows it playing. */
 const PLAY_EVENT = "firstlight:play-video";
 
 export type TheaterVideo = {
@@ -20,53 +20,94 @@ export type TheaterVideo = {
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** The cover, tilting toward the pointer, with a play button when there is a video. */
-export function HeroArt({ children, theaterId, playLabel }: { children: ReactNode; theaterId?: string; playLabel?: string }) {
-  const box = useRef<HTMLDivElement>(null);
-  const [playing, setPlaying] = useState(false);
+/** Loads the video in the theatre and brings it into view. */
+function playVideo(theaterId: string) {
+  window.dispatchEvent(new Event(PLAY_EVENT));
+  document.getElementById(theaterId)?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "center" });
+}
 
-  function tilt(event: PointerEvent<HTMLDivElement>) {
-    const element = box.current;
-    if (!element || event.pointerType !== "mouse" || reducedMotion()) return;
-    const rect = element.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width - 0.5;
-    const y = (event.clientY - rect.top) / rect.height - 0.5;
-    element.style.transform = `rotateY(${(x * 16).toFixed(2)}deg) rotateX(${(-y * 12).toFixed(2)}deg)`;
-  }
+/** True once any play button on the page has started the video. */
+function useVideoStarted() {
+  const [started, setStarted] = useState(false);
+  useEffect(() => {
+    const start = () => setStarted(true);
+    window.addEventListener(PLAY_EVENT, start);
+    return () => window.removeEventListener(PLAY_EVENT, start);
+  }, []);
+  return started;
+}
+
+type HeroArtProps = {
+  /** The cover image or generated cover. */
+  children: ReactNode;
+  music: boolean;
+  framing: string;
+  /** The theatre's id, when there is a video to play. */
+  theaterId?: string;
+  playLabel?: string;
+};
+
+/**
+ * The cover: for a song, a square sleeve with a record behind it that slides out
+ * while the video plays; for a film, a still or a poster. The play button in its
+ * middle starts the video in the theatre below.
+ */
+export function HeroArt({ children, music, framing, theaterId, playLabel }: HeroArtProps) {
+  const started = useVideoStarted();
+  const play = theaterId ? (
+    <button type="button" className="rv-center-play" aria-label={playLabel} onClick={() => playVideo(theaterId)}>
+      <Play aria-hidden="true" className="size-4 translate-x-px" fill="currentColor" strokeWidth={0} />
+    </button>
+  ) : null;
 
   return (
-    <div className="rv-tilt">
-      <div
-        ref={box}
-        className="rv-tilt-inner"
-        data-playing={playing || undefined}
-        onPointerMove={tilt}
-        onPointerLeave={() => {
-          if (box.current) box.current.style.transform = "";
-        }}
-      >
-        {children}
-        {theaterId ? (
-          <button
-            type="button"
-            className="rv-center-play"
-            aria-label={playLabel}
-            onClick={() => {
-              setPlaying(true);
-              window.dispatchEvent(new Event(PLAY_EVENT));
-              document.getElementById(theaterId)?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "center" });
-            }}
-          >
-            <Play aria-hidden="true" className="size-4 translate-x-px" fill="currentColor" strokeWidth={0} />
-          </button>
-        ) : null}
-      </div>
+    <div className="rv-art" data-playing={started || undefined}>
+      {music ? (
+        <div className="rv-vinyl">
+          <div className="rv-record" aria-hidden="true">
+            <div className="rv-record-sheen" />
+          </div>
+          <div className="rv-sleeve">
+            {children}
+            {play}
+          </div>
+        </div>
+      ) : (
+        <div className="rv-frame" data-framing={framing}>
+          {children}
+          {play}
+        </div>
+      )}
     </div>
   );
 }
 
-/** The video, loaded when the visitor presses play, or an animated visualizer. */
-export function Theater({ video, cinema, heading }: { video: TheaterVideo; cinema: boolean; heading: ReactNode }) {
+/** Bar heights for the teaser's waveform, in percent. */
+const WAVE = [24, 42, 34, 62, 82, 52, 70, 92, 58, 46, 76, 100, 72, 50, 86, 66, 42, 74, 94, 60, 44, 80, 64, 48, 72, 56, 38, 66, 52, 40, 32, 24];
+
+/**
+ * The teaser strip under the description: a play button that starts the video in
+ * the theatre, and a waveform that moves while it plays. It makes no sound itself.
+ */
+export function TeaserBar({ theaterId, label, provider }: { theaterId: string; label: string; provider: string }) {
+  const started = useVideoStarted();
+  return (
+    <div className="rv-teaser" data-playing={started || undefined}>
+      <button type="button" className="rv-teaser-play" aria-label={label} onClick={() => playVideo(theaterId)}>
+        <Play aria-hidden="true" className="size-3.5 translate-x-px" fill="currentColor" strokeWidth={0} />
+      </button>
+      <div className="rv-wave" aria-hidden="true">
+        {WAVE.map((height, index) => (
+          <span key={index} style={{ height: `${height}%`, animationDelay: `${(index % 8) * -0.14}s` }} />
+        ))}
+      </div>
+      <span className="rv-teaser-label">{started ? "Playing below" : provider}</span>
+    </div>
+  );
+}
+
+/** The video, loaded when the visitor presses play, or a moving visualizer. */
+export function Theater({ video, heading }: { video: TheaterVideo; heading: ReactNode }) {
   const [mode, setMode] = useState<"video" | "visualizer">("video");
   const [loaded, setLoaded] = useState(false);
 
@@ -102,42 +143,43 @@ export function Theater({ video, cinema, heading }: { video: TheaterVideo; cinem
           ))}
         </div>
       </div>
-      <div className="rv-viz-shell">
-        {mode === "video" ? (
-          loaded ? (
-            <div className="rv-viewport" data-cinema={cinema || undefined}>
-              <iframe
-                src={`${video.src}${join}autoplay=1`}
-                title={video.title}
-                referrerPolicy="strict-origin-when-cross-origin"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              />
-            </div>
-          ) : (
-            <button type="button" className="rv-viewport rv-poster" data-cinema={cinema || undefined} onClick={() => setLoaded(true)}>
-              {video.poster ? (
-                // The poster comes from the video host or the author's cover address.
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={video.poster} alt="" referrerPolicy="no-referrer" decoding="async" />
-              ) : null}
-              <span className="rv-big-play" aria-hidden="true">
-                <Play className="size-5 translate-x-px" fill="currentColor" strokeWidth={0} />
-              </span>
-              <span className="rv-viz-hud">{video.provider} · Tap to play</span>
-              <span className="sr-only">Play {video.title}</span>
-            </button>
-          )
+      {mode === "video" ? (
+        loaded ? (
+          <div className="rv-viewport">
+            <iframe
+              src={`${video.src}${join}autoplay=1`}
+              title={video.title}
+              referrerPolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+            />
+          </div>
         ) : (
-          <Visualizer cinema={cinema} />
-        )}
-      </div>
+          <button type="button" className="rv-viewport rv-poster" onClick={() => window.dispatchEvent(new Event(PLAY_EVENT))}>
+            {video.poster ? (
+              // The poster comes from the video host or the author's cover address.
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={video.poster} alt="" referrerPolicy="no-referrer" decoding="async" />
+            ) : null}
+            <span className="rv-big-play" aria-hidden="true">
+              <Play className="size-5 translate-x-px" fill="currentColor" strokeWidth={0} />
+            </span>
+            <span className="rv-viz-hud">{video.provider} · Tap to play</span>
+            <span className="sr-only">Play {video.title}</span>
+          </button>
+        )
+      ) : (
+        <Visualizer />
+      )}
     </>
   );
 }
 
-/** Three drifting lines and a lime glow: a moving picture, with no sound. */
-function Visualizer({ cinema }: { cinema: boolean }) {
+/**
+ * Hairline rings, an ink wave and a lime dot circling on pale stone: a moving
+ * picture with no sound. Tapping it calms it or sets it going again.
+ */
+function Visualizer() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [running, setRunning] = useState(true);
   const runningRef = useRef(running);
@@ -153,6 +195,8 @@ function Visualizer({ cinema }: { cinema: boolean }) {
     const still = reducedMotion();
     let frame = 0;
     let amp = 1;
+    let clock = 0;
+    let last = 0;
 
     const draw = (now: number) => {
       const rect = element.getBoundingClientRect();
@@ -164,33 +208,46 @@ function Visualizer({ cinema }: { cinema: boolean }) {
         element.height = Math.round(h * dpr);
       }
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      g.fillStyle = "#f5f6f0";
-      g.fillRect(0, 0, w, h);
-      amp += ((runningRef.current ? 1 : 0.25) - amp) * 0.08;
-      const t = still ? 1.2 : now * 0.001;
+      amp += ((runningRef.current ? 1 : 0.22) - amp) * 0.06;
+      // The clock slows with the motion, so calming it doesn't jump.
+      clock += last ? Math.min(now - last, 50) * 0.001 * (0.35 + amp * 0.65) : 0;
+      last = now;
+      const t = still ? 1.2 : clock;
+      const cx = w / 2;
+      const cy = h / 2;
+      const short = Math.min(w, h);
 
-      const glow = g.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w * 0.45);
-      glow.addColorStop(0, `rgba(196,255,58,${0.36 * amp})`);
-      glow.addColorStop(1, "rgba(196,255,58,0)");
-      g.fillStyle = glow;
+      g.fillStyle = "#f6f7f4";
       g.fillRect(0, 0, w, h);
 
-      for (let line = 0; line < 3; line++) {
+      for (let ring = 0; ring < 4; ring++) {
+        const radius = short * (0.15 + ring * 0.085) + Math.sin(t * (1.8 + ring * 0.3) + ring) * 7 * amp;
         g.beginPath();
-        for (let x = 0; x <= w; x += 6) {
-          const nx = x / w;
-          const envelope = Math.sin(nx * Math.PI);
-          const y =
-            h / 2 +
-            Math.sin(nx * (6 + line * 3) + t * (1.8 + line * 0.6)) * (26 + line * 12) * amp * envelope +
-            Math.cos(nx * 13 - t * 2.2) * 10 * amp * envelope;
-          if (x === 0) g.moveTo(x, y);
-          else g.lineTo(x, y);
-        }
-        g.strokeStyle = line === 0 ? "#0e2014" : line === 1 ? "#589c0c" : "rgba(14,32,20,0.2)";
-        g.lineWidth = line === 0 ? 2.2 : 1.2;
+        g.arc(cx, cy, radius, 0, Math.PI * 2);
+        g.strokeStyle = `rgba(14, 32, 20, ${0.16 - ring * 0.03})`;
+        g.lineWidth = 1.1;
         g.stroke();
       }
+
+      g.beginPath();
+      for (let x = 0; x <= w; x += 5) {
+        const nx = x / w;
+        const envelope = Math.sin(nx * Math.PI);
+        const y = cy + Math.sin(nx * 9 + t * 2.8) * 24 * amp * envelope + Math.cos(nx * 17 - t * 2.1) * 9 * amp * envelope;
+        if (x === 0) g.moveTo(x, y);
+        else g.lineTo(x, y);
+      }
+      g.strokeStyle = "#0e2014";
+      g.lineWidth = 1.8;
+      g.stroke();
+
+      const angle = t * 1.4;
+      const orbit = short * 0.235;
+      g.beginPath();
+      g.arc(cx + Math.cos(angle) * orbit, cy + Math.sin(angle) * orbit, 4, 0, Math.PI * 2);
+      g.fillStyle = "#b8f02e";
+      g.fill();
+
       if (!still) frame = window.requestAnimationFrame(draw);
     };
     frame = window.requestAnimationFrame(draw);
@@ -198,28 +255,18 @@ function Visualizer({ cinema }: { cinema: boolean }) {
   }, []);
 
   return (
-    <>
-      <div className="rv-viewport" data-cinema={cinema || undefined}>
-        <canvas ref={canvas} aria-hidden="true" />
-        <span className="rv-viz-hud">Visualizer</span>
-      </div>
-      <div className="rv-viz-bar">
-        <button
-          type="button"
-          className="rv-btn rv-btn-dark rv-btn-icon"
-          aria-label={running ? "Calm the visualizer" : "Animate the visualizer"}
-          aria-pressed={running}
-          onClick={() => setRunning((r) => !r)}
-        >
-          {running ? (
-            <Pause aria-hidden="true" className="size-3.5" fill="currentColor" strokeWidth={0} />
-          ) : (
-            <Play aria-hidden="true" className="size-3.5 translate-x-px" fill="currentColor" strokeWidth={0} />
-          )}
-        </button>
-        <span className="rv-mono">A moving picture · no sound</span>
-      </div>
-    </>
+    <button
+      type="button"
+      className="rv-viewport rv-poster"
+      aria-pressed={running}
+      aria-label={running ? "Calm the visualizer (a moving picture, no sound)" : "Animate the visualizer (a moving picture, no sound)"}
+      onClick={() => setRunning((r) => !r)}
+    >
+      <canvas ref={canvas} aria-hidden="true" />
+      <span className="rv-viz-hud" aria-hidden="true">
+        Visualizer · No sound
+      </span>
+    </button>
   );
 }
 
@@ -252,7 +299,7 @@ export function ShareQr({ path, slug }: { path: string; slug: string }) {
           dialog.current?.showModal();
         }}
       >
-        <QrCode aria-hidden="true" className="size-4 shrink-0" strokeWidth={2.25} />
+        <QrCode aria-hidden="true" className="size-4 shrink-0" strokeWidth={2} />
         Share &amp; QR
       </button>
       <dialog
@@ -265,7 +312,7 @@ export function ShareQr({ path, slug }: { path: string; slug: string }) {
       >
         <div className="rv-dialog-head">
           <h2 id={`share-${slug}`} className="rv-dialog-title">
-            Share this release
+            Share &amp; QR
           </h2>
           <button type="button" className="rv-close" aria-label="Close" onClick={() => dialog.current?.close()}>
             <X aria-hidden="true" className="size-4" strokeWidth={2.25} />
@@ -276,17 +323,17 @@ export function ShareQr({ path, slug }: { path: string; slug: string }) {
           <button
             type="button"
             className="rv-btn rv-btn-dark rv-btn-sm"
-            onClick={async () => toast.show((await copyToClipboard(url)) ? "Link copied to clipboard" : "Select the link and copy it")}
+            onClick={async () => toast.show((await copyToClipboard(url)) ? "Release link copied" : "Select the link and copy it")}
           >
-            Copy URL
+            Copy Link
           </button>
         </div>
         {modules ? (
           <div className="rv-qr">
             <canvas ref={qrCanvas} className="rv-qr-code" role="img" aria-label="QR code for this release page" />
             <div className="rv-qr-text">
-              <p className="rv-qr-title">Poster QR Badge</p>
-              <p className="rv-note">Opens this page when scanned.</p>
+              <p className="rv-qr-title">Release QR Code</p>
+              <p className="rv-note">Opens this page when scanned. Download it for posters and stories.</p>
               <button
                 type="button"
                 className="rv-btn rv-btn-light rv-btn-sm"
@@ -304,7 +351,7 @@ export function ShareQr({ path, slug }: { path: string; slug: string }) {
             </div>
           </div>
         ) : url ? (
-          <p className="rv-note rv-qr">This link holds too much to fit in a QR code. Share the link instead.</p>
+          <p className="rv-note">This link holds too much to fit in a QR code. Share the link instead.</p>
         ) : null}
         {toast.element}
       </dialog>

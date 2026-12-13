@@ -15,7 +15,7 @@ There is no database and no sign-in. A published page travels inside its own lin
 </p>
 <p>
   <img src="docs/studio.jpg" alt="Studio: the headline Shape your release above a Song and Short Film switch and the song's core details, beside a light live preview of Midnight Echoes by Kaelen Voss with its cover on a vinyl sleeve, a play button, genre chips and a teaser strip." width="66%">
-  <img src="docs/release.jpg" alt="Release page on a phone: a mountain-ridge still with a play button, the format line Short Film, 27 November 2026, 17 min, a Sample badge, the title All the Blue Hills, Directed by Maren Holt, the genres Drama and Nature, and the buttons Watch on YouTube and Share &amp; QR." width="31%">
+  <img src="docs/release.jpg" alt="Release page on a phone: the FIRSTLIGHT wordmark alone in the top bar above a white card with a mountain-ridge still and a play button, the format line Short Film, 27 November 2026, 17 min, a Sample badge, the title All the Blue Hills, Directed by Maren Holt · Drama · Nature, the description, a teaser strip with a waveform, and the buttons Watch on YouTube and Share &amp; QR." width="31%">
 </p>
 
 ## Features
@@ -66,16 +66,19 @@ There is no database and no sign-in. A published page travels inside its own lin
 
 **Release page**
 
+One centred column of white cards on pale stone, under a top bar that holds the FIRSTLIGHT wordmark alone.
+
 - **Hero.**
-  - The cover: a sleeve on a vinyl record for songs, and a poster or still with viewfinder corners for films.
-  - A format line, such as "Song · EP · December 2026" or "Short Film · 2026 · 11 min".
-  - The title, artist or "Directed by", genre chips and the description. Songs add their duration and label.
-  - The top bar holds the FIRSTLIGHT wordmark alone.
-  - The main link's button (for example **Listen on Spotify**) and **Share & QR**, which shows the link with **Copy URL**, a QR code and **Download QR PNG**.
-- **Theatre**, when there is a video. It shows the video's still with a play button; pressing it (or the play button on the cover) loads the player. YouTube uses its privacy-enhanced `youtube-nocookie.com` embed, and Vimeo its player with do-not-track. **Visualizer** swaps the player for a moving picture drawn from the cover; it has no sound.
-- **Songs** add the lyric highlight and the tracklist. **Films** add their selections and laurels, the director's note and the tech specs.
-- **Listen & Connect** (or **Watch & Connect**): one card per link. Each opens in a new tab.
-- **Production Credits**.
+  - The cover: a square sleeve with a record behind it for songs, and a 16:9 still or a 2:3 poster for films. When there is a video, a play button sits in its middle.
+  - A format line, such as "Song · EP · December 2026" or "Short Film · 2026 · 11 min", and a "Sample" badge on samples.
+  - The title, then the artist (or "Directed by …") and the genres on one line, then the description.
+  - A teaser strip when there is a video: its play button starts the video in the theatre below, and the waveform moves while it plays. The strip makes no sound itself. Pressing either play button also slides the record out from its sleeve.
+  - The main link's button (for example **Listen on Spotify**, or **Watch on YouTube** for a film) and **Share & QR**, which shows the link with **Copy Link**, a QR code and **Download QR PNG**.
+- **Theatre**, when there is a video. It shows the video's still with a play button; pressing it loads the player. YouTube uses its privacy-enhanced `youtube-nocookie.com` embed, and Vimeo its player with do-not-track. **Visualizer** swaps the player for a moving picture of rings and a wave; it has no sound, and tapping it calms it.
+- **Songs** add a "Liner Notes & Tracklist" card: the lyric highlight as a quote, the tracklist, and the duration and label. **Films** add a "Director's Note" card, with the specs and festival selections as small chips.
+- **Production Credits**, one row per credit.
+- **Listen & Connect** (or **Watch & Connect**): a two-column grid of links. Each opens in a new tab.
+- The footer: "Built with FIRSTLIGHT".
 
 **Sample content is always labelled.** The built-in sample and anything made with **Fill Sample** show a "Sample" badge, a note under the placeholder video and a "Demo" tag on every link. Typing your own title, name or video makes the draft yours, and the badge and note go. A link to a platform's home page (for example `https://open.spotify.com`) also gets the "Demo" tag on any release, so a placeholder is never mistaken for the real thing.
 
@@ -247,7 +250,7 @@ On Vercel, the site uses the project's production domain for canonical links, th
 - **Touch.** On touch screens, chips, buttons and toggles are at least 44 pixels tall.
 - **Contrast.** Text meets WCAG AA contrast on every page.
 - **Forced colours.** In Windows High Contrast mode, gradient lettering turns to plain text, cards and buttons keep visible edges, and chosen options take the system's selection colours.
-- **Motion.** Pages use short fades and lifts. The home page's record turns and floats, the Studio's preview moves when you press play, and the release page's cover tilts towards a mouse. Under `prefers-reduced-motion` all of it stops: the home record is drawn once and redrawn only when you use it.
+- **Motion.** Pages use short fades and lifts. The home page's record turns and floats, the Studio's preview moves when you press play, and the release page's record slides out and its visualizer moves. Under `prefers-reduced-motion` all of it stops: the home record is drawn once and redrawn only when you use it.
 
 ## Sample content and credits
 
