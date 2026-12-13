@@ -126,7 +126,7 @@
   background: #d2ff5a;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 860px) {
   .rv-pill-create {
     display: none;
   }
@@ -157,7 +157,23 @@
   letter-spacing: 0.22em;
 }
 
-@media (max-width: 520px) {
+/* The wordmark sits in the true centre, whatever the width of the groups beside it. */
+@media (min-width: 601px) {
+  .rv-bar-inner {
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  }
+
+  .rv-bar-inner > :first-child {
+    justify-self: start;
+  }
+
+  .rv-bar-side {
+    justify-self: end;
+  }
+}
+
+@media (max-width: 600px) {
   .rv-wordmark {
     display: none;
   }

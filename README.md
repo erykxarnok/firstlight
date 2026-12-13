@@ -4,7 +4,7 @@
 
 It has three screens:
 
-- **Home** (`/`) is a full-screen welcome: the headline, a 3D record you can tilt and spin, and **Open Studio**, which starts a release in a short dialog.
+- **Home** (`/`) is a full-screen welcome: the headline, a 3D record you can tilt and spin, and **Open Studio**, which takes you to the Studio.
 - **Studio** (`/studio`) is a workbench for the release's details, with a live preview beside it. **Publish & Get URL** gives you a link to the finished page and a QR code for it.
 - **Release page** (`/r/<slug>`) is the public page that people see, in a dark (Obsidian) or light (Alabaster) theme.
 
@@ -26,10 +26,7 @@ There is no database and no sign-in. A published page travels inside its own lin
 - The headline in Plus Jakarta Sans, with "spotlight" in Instrument Serif italic and a lime underline.
 - A record sculpture drawn in 3D on a canvas: a vinyl, a frosted glass box and a play button. Drag it to tilt it; click it, or press Enter or Space, to spin it faster. Clicking the wordmark straightens it.
 - The sculpture stops animating while you are on another page, and holds still under `prefers-reduced-motion`.
-- **Open Studio** opens a quick start: choose Music Release or Film Release and type a working title. **Create Release Draft** opens the Studio with both filled in, and a short message confirms it.
-  - The format and title are applied on top of the draft already in the Studio: anything you had typed stays, and an empty title keeps the one there.
-  - The choices are handed over in memory, not in the address, so a reload or the Back button doesn't apply them twice.
-  - Ctrl- or ⌘-click opens the Studio in a new tab instead, and without JavaScript the button is a plain link to it.
+- **Open Studio** goes straight to the Studio, with a ripple where you pressed it.
 
 **Studio**
 
@@ -197,7 +194,7 @@ app/
   not-found.tsx           404 page
   icon.svg, favicon.ico, apple-icon.png, robots.ts, sitemap.ts
 components/
-  home/                   Home stage, canvas sculpture, Studio quick start and their styles
+  home/                   Home stage, canvas sculpture, Open Studio button and their styles
   studio/
     studio.tsx            The Studio: drafts, validation, publishing, layout
     details-card.tsx, cover-card.tsx, video-card.tsx, credits-card.tsx, links-card.tsx
@@ -220,7 +217,6 @@ lib/
   studio-draft.ts         Keeps the drafts in this browser
   cover-art.ts            Draws the Cover Studio's covers
   qr.ts                   Draws QR codes
-  quick-start.ts          Hands the home page's quick start to the Studio
   image.ts, clipboard.ts
 public/artwork/           Sample cover
 assets/fonts/             Fonts for the social card (SIL Open Font License)
@@ -241,7 +237,7 @@ On Vercel, the site uses the project's production domain for canonical links, th
 - **Structure.** Semantic landmarks, one `h1` per page, and section headings for the Studio's cards and the release sections.
 - **Keyboard.** Every control works from the keyboard and shows a visible focus ring.
 - **Choices.** The Studio's formats, release types, framings, video headings, cover styles and themes are native radio buttons in labelled fieldsets, so the arrow keys move between them. Genres use `aria-pressed`, and the optional details drawer uses `aria-expanded`.
-- **Dialogs.** The publish dialog, the phone's preview sheet and the home page's quick start are native `<dialog>` elements: they keep focus inside, close on Escape and return focus when they close. The Studio asks before replacing or clearing a draft.
+- **Dialogs.** The publish dialog and the phone's preview sheet are native `<dialog>` elements: they keep focus inside, close on Escape and return focus when they close. The Studio asks before replacing or clearing a draft.
 - **Form.** Required fields and errors use `required`, `aria-invalid` and `aria-describedby`. The cursor moves to the first problem, and errors are written as what to do ("Enter a song title.").
 - **Announcements.** Toasts and the video confirmation are announced through live regions. Generated covers and QR codes have text alternatives.
 - **Touch.** On touch screens, chips, buttons and toggles are at least 44 pixels tall.

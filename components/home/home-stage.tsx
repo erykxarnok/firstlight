@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { SITE_NAME } from "@/lib/release";
 import { startSculpture, type SculptureController } from "./sculpture";
-import { StudioQuickStart } from "./studio-quick-start";
+import { OpenStudio } from "./open-studio";
 
 export function HomeStage() {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -92,7 +92,7 @@ export function HomeStage() {
         />
 
         <div className="home-cta-slot">
-          <StudioQuickStart />
+          <OpenStudio />
         </div>
       </main>
     </div>
