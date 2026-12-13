@@ -1,14 +1,12 @@
 # Firstlight
 
-**Your work deserves a spotlight.** Firstlight turns a new song or short film into one clean, shareable page: cover art, the video, every place to listen or watch, and the credits.
+**One shareable page for a new song or short film: cover art, the video, every place to listen or watch, and the credits. No sign-up, no database, and the whole page lives inside its link.**
 
-It has three screens:
+Firstlight is for independent musicians and filmmakers. They are releasing something and need a single link to post in a bio, a story or a message. They fill in a release in the **Studio**, watch a live preview update as they type, and publish. Publishing gives them a link to a finished release page that works on any device.
 
-- **Home** (`/`) is a full-screen welcome: the headline, a 3D record you can tilt and spin, and **Open Studio**, which takes you to the Studio.
-- **Studio** (`/studio`) is a workbench for the release's details, with a live preview beside it. **Publish & Get URL** gives you a link to the finished page.
-- **Release page** (`/r/<slug>`) is the public page that people see, on a light stone (Alabaster) palette.
+The interesting part is where the data goes. A published release isn't stored on a server. It's compressed into the link's `#fragment`, which browsers never send to the server. The release page rebuilds it in the visitor's browser.
 
-There is no database and no sign-in. A published page travels inside its own link (see [How release links work](#how-release-links-work)), so the app deploys as a static site and every link works on any device.
+**Live demo:** [firstlight-kohl.vercel.app](https://firstlight-kohl.vercel.app) · **Sample release:** [/r/all-the-blue-hills](https://firstlight-kohl.vercel.app/r/all-the-blue-hills) · **Repository:** [github.com/erykxarnok/firstlight](https://github.com/erykxarnok/firstlight)
 
 <p>
   <img src="docs/home.jpg" alt="Home: the FIRSTLIGHT wordmark and the headline Your work deserves a spotlight on pale stone, above a vinyl record, a frosted lime glass box and a play button floating on a lime band, with a pale Open Studio button on dark green." width="100%">
@@ -18,242 +16,282 @@ There is no database and no sign-in. A published page travels inside its own lin
   <img src="docs/release.jpg" alt="Release page on a phone: the FIRSTLIGHT wordmark alone in the top bar above a white card with a mountain-ridge still and a play button, the format line Short Film, 27 November 2026, 17 min, a Sample badge, the title All the Blue Hills, Directed by Maren Holt · Drama · Nature, the description and the buttons Watch on YouTube and Share." width="31%">
 </p>
 
-## Features
+## Contents
 
-**Home**
+- [Key features](#key-features)
+- [How it works](#how-it-works)
+- [Technical architecture](#technical-architecture)
+- [Tech stack](#tech-stack)
+- [Getting started](#getting-started)
+- [Project structure](#project-structure)
+- [Deployment](#deployment)
+- [Accessibility](#accessibility)
+- [Known limitations](#known-limitations)
+- [Roadmap](#roadmap)
+- [Credits](#credits)
 
-- The FIRSTLIGHT wordmark: FIRST in Syne, LIGHT in Unbounded with a slow lime sheen, above a thin beam that widens on hover.
-- The headline in Plus Jakarta Sans, with "spotlight" in Instrument Serif italic and a lime underline.
-- A record sculpture drawn in 3D on a canvas: a vinyl, a frosted glass box and a play button. Drag it to tilt it; click it, or press Enter or Space, to spin it faster. Clicking the wordmark straightens it.
-- The sculpture stops animating while you are on another page, and holds still under `prefers-reduced-motion`.
-- **Open Studio** goes straight to the Studio, with a ripple where you pressed it.
+## Key features
 
-**Studio**
+The app has three screens: **Home** (`/`), the **Studio** (`/studio`) and the public **release page** (`/r/<slug>`).
 
-- **Two formats, two drafts.** Choose Song or Short Film. Each keeps its own draft, so switching back and forth loses nothing. Drafts are kept in this browser, so a reload or a later visit picks up where you left off. **Reset** clears the current draft, after asking.
-- **Core details.** Title and artist (or director) are required. A missing one is flagged on the field, and the cursor jumps to the first problem. There is also a release type (Single, EP, Album… or Short Film, Documentary, Animation…) and a description with a character count:
-  - Songs get a release date, with quick chips for **Out Now**, the current month and **Upcoming**.
-  - Films get a release year and a runtime.
-  - Pick up to three genres from the chips, or add your own tags.
-- **Optional details**, in a drawer that shows how many are filled:
-  - for songs, a lyric highlight, a tracklist (up to 30 tracks, reorderable), the total duration and the label;
-  - for films, a director's note, festival selections and laurels, aspect ratio, language, production studio and camera or pipeline.
-- **Cover artwork**, added in one of four ways:
-  - upload a file;
-  - drag one onto the card;
-  - paste an image address;
-  - **Use YouTube Cover**, which uses the YouTube video's thumbnail.
+### Studio
 
-  **Remove** clears it. Songs use a square cover. Films choose a 2:3 poster or a 16:9 still. Uploads are scaled down in the browser before they are stored.
-- **Video.** Paste a YouTube link in any common form (`watch?v=`, `youtu.be/`, `shorts/`, `embed/`, or the bare 11-character ID) or a Vimeo link. A strip confirms the video it found and offers **Use as Cover**. Films choose the section's heading, **Watch Full Film** or **Official Trailer**. For a Vimeo film, the Studio asks Vimeo for the runtime and fills it in if the field is empty; if Vimeo can't say, it asks you to add it.
-- **Credits.** Starter rows for the format, **Add Credit**, and quick chips for common roles. Rows without both a role and a name are left out.
-- **Links** for the format's platforms:
+- **Two formats, two drafts.** Song or Short Film, each with its own draft, so switching never loses work. Drafts are saved in the browser as you type and come back after a reload.
+- **Core details.** Title and artist (or director) are required. You also pick a release type (Single, EP, Album, Live, Remix, or Short Film, Music Video, Documentary, Animation, AI Film), a release date (songs) or year and runtime (films), a description with a character count, and up to three genres from presets or your own tags.
+- **Optional details**, in a collapsible drawer:
+  - songs: a lyric highlight, a tracklist (up to 30 tracks, reorderable), the total duration and the label;
+  - films: a director's note, festival selections, aspect ratio, language, studio and camera or pipeline.
+- **Cover artwork**, four ways: upload a file, drag one onto the card, paste an image address, or use the YouTube video's thumbnail. Songs are square; films choose a 2:3 poster or a 16:9 still.
+- **Video.** Paste a YouTube link in any common form (`watch?v=`, `youtu.be/`, `shorts/`, `embed/`, or the bare ID) or a Vimeo link. For a film on Vimeo, the runtime is read from Vimeo's public oEmbed endpoint if the field is empty.
+- **Credits and links.** Role and name rows with quick-add chips, plus links for the format's platforms:
   - songs: Spotify, Apple Music, YouTube Music, SoundCloud, Instagram, and X or an official site;
   - films: YouTube, Vimeo, Letterboxd, IMDb, Instagram, and X or an official site.
 
-  Bare domains get `https://`; anything that isn't a web address is flagged.
-- **Live preview.** A card that updates as you type: the cover on a record and sleeve (or in a film frame), the title and genres, the story, a lyric or director's quote, laurels, a facts row whose cells open the tracklist, credits, details or specs, and the links. Its play button sets the preview's motion going; it makes no sound. Before a title or name is typed it shows stand-ins. On a phone, the **Live Preview** button opens it as a sheet that a swipe down closes.
-- **Full Page ↗** opens the release page as it stands now; the browser's Back button brings you back to the same draft.
-- **Page address.** It follows the title, and you can edit it. **Copy** copies a working link to the page.
-- **Fill Sample** fills in a complete example song or film. If the draft holds your own work, it asks first.
-- **Publish & Get URL** opens a "Live on Firstlight" dialog:
-  - a summary with the cover, title and name;
-  - the link, with **Copy URL**;
-  - **Open Release Page** and **Keep Editing**.
+  Bare domains get `https://`, and anything that isn't a web address is flagged.
+- **Live preview** beside the form. On phones it opens as a bottom sheet. **Full Page** opens the real release page from the current draft.
+- **Validation** on publish: errors are shown on the field, focus moves to the first problem, and the message says what to do.
+- **Publish & Get URL** opens a dialog with a summary, the link and **Copy URL**. **Fill Sample** loads a complete example; **Reset** clears the draft after asking.
 
-  The draft stays as it is, so you can change something and publish again.
+### Release page
 
-**Release page**
+- One column of cards: the hero (cover, format line, title, byline, description, the main platform button and **Share**), the video, liner notes and tracklist (songs) or director's note and specs (films), production credits, and the platform links.
+- **Click-to-load video.** The page shows a still until the visitor presses play, then loads YouTube's privacy-enhanced `youtube-nocookie.com` embed or Vimeo's player with `dnt=1`.
+- **Share** opens a dialog with the page's full link, release data included, and **Copy Link**.
+- **Honest sample content.** The built-in sample and anything made with **Fill Sample** show a "Sample" badge, a note under the placeholder video, and a "Demo" tag on every link. A link to a platform's home page (for example `https://open.spotify.com`) is tagged "Demo" on any release.
 
-One centred column of white cards on pale stone, under a top bar that holds the FIRSTLIGHT wordmark alone.
+### Home
 
-- **Hero.**
-  - The cover: a square sleeve with a record behind it for songs, and a 16:9 still or a 2:3 poster for films. When there is a video, a play button sits in its middle.
-  - A format line, such as "Song · EP · December 2026" or "Short Film · 2026 · 11 min", and a "Sample" badge on samples.
-  - The title, then the artist (or "Directed by …") and the genres on one line, then the description.
-  - Pressing the cover's play button starts the video in the theatre below and slides the record out from its sleeve.
-  - The main link's button (for example **Listen on Spotify**, or **Watch on YouTube** for a film) and **Share**, which shows the link with **Copy Link**.
-- **Theatre**, when there is a video. It shows the video's still with a play button; pressing it loads the player. YouTube uses its privacy-enhanced `youtube-nocookie.com` embed, and Vimeo its player with do-not-track.
-- **Songs** add a "Liner Notes & Tracklist" card: the lyric highlight as a quote, the tracklist, and the duration and label. **Films** add a "Director's Note" card, with the specs and festival selections as small chips.
-- **Production Credits**, in a two-column grid of compact tiles.
-- **Listen & Connect** (or **Watch & Connect**): a two-column grid of links; an odd last one spans the row. Each opens in a new tab.
-- The footer: "Built with FIRSTLIGHT".
+- A record, glass box and play button drawn in 3D on a `<canvas>`. Drag to tilt it; click, or press Enter or Space, to spin it faster. It holds still under `prefers-reduced-motion`.
 
-**Sample content is always labelled.** The built-in sample and anything made with **Fill Sample** show a "Sample" badge, a note under the placeholder video and a "Demo" tag on every link. Typing your own title, name or video makes the draft yours, and the badge and note go. A link to a platform's home page (for example `https://open.spotify.com`) also gets the "Demo" tag on any release, so a placeholder is never mistaken for the real thing.
+### Metadata
 
-**Search and social.** The home page and Studio share a generated Open Graph card: the home page's headline beside its record sculpture, drawn from the same geometry as the canvas. The sample release page uses its cover art as the card and adds schema.org data, genres included. The app also generates the favicon and app icons, `robots.txt` and `sitemap.xml`. Pages made in the Studio are marked `noindex`.
+- A generated 1200×630 Open Graph card, favicon and app icons, `robots.txt` and `sitemap.xml`.
+- The sample release is prerendered with its own Open Graph data and schema.org JSON-LD.
+- Release pages made in the Studio are marked `noindex`.
 
-## Built with
+## How it works
 
-- [Next.js 16](https://nextjs.org) (App Router, Turbopack, Cache Components)
-- React 19 and TypeScript
-- [Tailwind CSS 4](https://tailwindcss.com)
-- [Lucide](https://lucide.dev) icons
-- YouTube's privacy-enhanced embed and Vimeo's player
-- Plus Jakarta Sans, Space Grotesk, Instrument Serif, Syne, Unbounded and JetBrains Mono, loaded through `next/font`
+```mermaid
+flowchart LR
+  A[Studio form] -->|every change| B[(localStorage<br/>firstlight_studio_v1)]
+  A -->|Publish| C[draftToRelease<br/>clean + cap values]
+  C --> D[JSON → deflate-raw → base64url]
+  D --> E["/r/slug#z=…"]
+  C --> F[(localStorage<br/>firstlight_releases_v1)]
+  E -->|visitor opens link| G[Browser reads #fragment]
+  G --> H[inflate → JSON → sanitizeRelease]
+  H --> I[Release page]
+```
 
-There are no other runtime dependencies.
+1. **Create.** The creator fills in the Studio. Each change updates the live preview and saves the drafts to `localStorage`.
+2. **Publish.** Pressing **Publish & Get URL** validates the form and turns the draft into a `Release` object. It then saves a copy in this browser and builds the shareable link.
+3. **Share.** The creator copies the link. It holds the whole release, so it opens the same page on any device, with no account and no server lookup.
+4. **View.** The server returns the release page's shell. In the browser, the page reads the fragment, decompresses and sanitises it, and renders the release. If the fragment is missing, it falls back to a copy saved in that browser. If there's neither, it explains what's missing.
+
+## Technical architecture
+
+### Next.js App Router
+
+| Route | Rendering |
+| --- | --- |
+| `/` | Static. The canvas sculpture runs on the client. |
+| `/studio` | Static shell. The Studio is a client component that reads its saved drafts after hydration (`useSyncExternalStore`). |
+| `/r/all-the-blue-hills` | The built-in sample, prerendered at build time (`generateStaticParams`) with full metadata and JSON-LD. |
+| `/r/<any other slug>` | Rendered on request. The server can't see the fragment, so it sends a shell, a `noindex` tag and a tab title made from the slug. The release itself is rendered in the browser. |
+
+The project uses Cache Components (`cacheComponents: true` in [`next.config.ts`](next.config.ts)) and Turbopack. There are no API routes, server actions or environment secrets.
+
+### Release data model
+
+[`content/types.ts`](content/types.ts) defines `Release`, the one shape shared by the sample, the Studio, links and storage:
+
+- identity: `slug`, `type` (`"music"` or `"film"`), `kind`, `title`, `artist`, `releaseDate`, `description`, `genres`;
+- the cover: `artworkUrl` (a path in `public/`, a web URL or an uploaded data URL), or a generated `cover` recipe (`{ preset, seed }`), and `framing`;
+- the video: `youtubeId` or `vimeoId`, `videoLabel`, `videoNote`;
+- songs: `highlight`, `tracks`, `duration`, `label`;
+- films: `runtime`, `note`, `laurels`, `specs`;
+- `credits`, `links` (keyed by platform) and `sample`.
+
+The Studio works on a richer `Draft` ([`lib/studio-model.ts`](lib/studio-model.ts)) and converts it with `draftToRelease`.
+
+### URL fragment sharing
+
+Everything after `#` stays in the browser: it isn't sent in the HTTP request, so the server never receives or stores release content. [`lib/release.ts`](lib/release.ts) produces two formats:
+
+| Format | Example | Encoding | When |
+| --- | --- | --- | --- |
+| Compressed | `/r/midnight-echoes#z=dZPdTtwwEIVf…` | JSON → `CompressionStream("deflate-raw")` → base64url | Default (`releaseLink`) |
+| Uncompressed | `/r/midnight-echoes#r=eyJzbHVn…` | JSON → UTF-8 → base64url | Browsers without `CompressionStream`, and links rebuilt from a saved copy (`releasePath`) |
+
+Before encoding, empty fields are dropped and uploaded images are removed. The complete Song sample comes to about 900 characters of path and fragment.
+
+### Browser-side reconstruction
+
+[`components/stored-release.tsx`](components/stored-release.tsx) reads `window.location.hash` through `useSyncExternalStore`:
+
+- **`#z=`** is decoded asynchronously with `DecompressionStream`.
+- **`#r=`** is decoded directly.
+
+Either way, the result goes through `sanitizeRelease` before it renders. That function:
+- caps every string's length;
+- keeps only web links (`http(s)`, normalised);
+- accepts only safe image sources: `public/` paths, web URLs, and base64 `data:image/…`;
+- validates YouTube and Vimeo IDs against strict patterns;
+- drops unknown platforms and cover presets.
+
+A hand-edited link therefore can't inject markup or `javascript:` URLs. React escapes all text as usual.
+
+### Browser storage
+
+Two `localStorage` keys, both local to one browser on one device:
+
+| Key | Holds |
+| --- | --- |
+| `firstlight_studio_v1` | The Song and Film drafts. If an uploaded cover makes them too large to save, they're saved without it. |
+| `firstlight_releases_v1` | Up to 30 published releases, newest first. Used as a fallback when a link arrives without its fragment. |
+
+If the browser refuses storage (private mode, full quota), publishing still works; the publish dialog says the copy wasn't saved.
+
+### Uploaded artwork
+
+An uploaded image is scaled in the browser to at most 1400 px on its longest side and stored as a JPEG data URL (quality 0.82). That is far too large for a link, so it is **left out of the shareable URL**:
+
+- other people see the page with an empty cover area;
+- the creator's own browser fills the cover back in from its saved copy;
+- the publish dialog warns about this.
+
+To share a cover, use an image address or the video thumbnail. A generated cover travels as its recipe (`{ preset, seed }`) and is redrawn on each device.
+
+## Tech stack
+
+| Area | Technology |
+| --- | --- |
+| Framework | [Next.js](https://nextjs.org) 16.5 (App Router, Turbopack, Cache Components) |
+| UI | React 19.3, TypeScript 5 |
+| Styling | [Tailwind CSS](https://tailwindcss.com) 4.3, plus hand-written CSS per screen |
+| Icons | [lucide-react](https://lucide.dev) |
+| Fonts | Plus Jakarta Sans, Space Grotesk, Instrument Serif, Syne, Unbounded, JetBrains Mono via `next/font/google` |
+| Video | YouTube privacy-enhanced embed, Vimeo player |
+| Browser APIs | `CompressionStream` / `DecompressionStream`, `localStorage`, Canvas 2D, Clipboard, `<dialog>` |
+| Quality | ESLint 9 with `eslint-config-next` (Core Web Vitals and TypeScript rules) |
+
+Runtime dependencies are limited to `next`, `react`, `react-dom` and `lucide-react`.
 
 ## Getting started
 
-You need [Node.js](https://nodejs.org) 20.9 or later.
+**Prerequisites:** [Node.js](https://nodejs.org) 20.9 or later (Next.js 16's minimum) and npm. The first build downloads the web fonts from Google Fonts, so it needs internet access.
 
 ```bash
+git clone https://github.com/erykxarnok/firstlight.git
+cd firstlight
 npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The page reloads as you edit.
+Open [http://localhost:3000](http://localhost:3000), then **Open Studio** and press **Fill Sample** to see a complete release.
 
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Development server with hot reload |
 | `npm run build` | Production build |
 | `npm start` | Serves the production build (run `npm run build` first) |
-| `npm run lint` | ESLint, with the Next.js and accessibility rules |
+| `npm run lint` | ESLint |
 
-## How release links work
+**Environment variables.** None are required. `NEXT_PUBLIC_SITE_URL` is optional: it sets the absolute address used for canonical links, the sitemap and social cards. Without it, the app uses Vercel's production domain on Vercel, or `http://localhost:<PORT>` locally.
 
-Firstlight has no server-side storage. When you publish, the Studio does three things:
+### Customising content
 
-1. It cleans the release data. It trims text, caps lengths, checks the video ID and keeps only `http(s)` links and images.
-2. It compresses the data with the browser's built-in deflate (`CompressionStream`) and puts it in the link's fragment as base64url: `/r/midnight-echoes#z=…`.
-3. It saves a copy in the browser's `localStorage`.
-
-The part after `#` never reaches a server. The release page decodes it in the visitor's browser and cleans it again before showing it, so a hand-made link cannot inject markup or `javascript:` URLs. If a link arrives without its data, the page uses the copy saved in that browser. With neither, it explains what is missing.
-
-Links made before compression was added (`#r=`, plain base64url JSON) still open. A browser without `CompressionStream` publishes in that older form.
-
-Three things follow from this design:
-
-- **Uploaded covers stay on your device.** An uploaded image is too large to carry in a link, so other people see the page without it; the publish dialog says so. To share a cover, paste an image address or use the video's thumbnail.
-- **Generated covers travel.** A generated cover (the film sample uses one) is stored as its style and seed and redrawn on each device, so it costs the link a few bytes.
-- **Links are long.** They contain the whole page: the full song sample comes to about 900 characters. Use a link shortener if you need a short one.
-
-To store releases on a server instead, replace `releaseLink`, `releasePath`, `storeRelease` and `readStoredReleases` in [`lib/release.ts`](lib/release.ts) with calls to your own API.
-
-## Customising
-
-### The sample release
-
-The page at `/r/all-the-blue-hills` comes from **[`content/release.ts`](content/release.ts)**. It is rendered on the server with full metadata. [`content/types.ts`](content/types.ts) documents each field.
-
-| Field | What it controls |
-| --- | --- |
-| `slug` | The page address, `/r/<slug>`. |
-| `type` | `"film"` or `"music"`. Switches the cover framing, the page's labels and the metadata type. |
-| `kind` | The release type in the format line, for example `"EP"` or `"Short Film"`. |
-| `title`, `artist`, `releaseDate`, `description` | The text on the page. `releaseDate` is free text, for example `"27 November 2026"`. |
-| `genres` | Up to three genre chips. |
-| `artworkUrl`, `artworkAlt`, `artworkCredit` | The cover: a file in `public/` (for example `/artwork/ridgelines.jpg`) or an `https` URL, its alt text, and an optional photo credit shown under it. |
-| `cover` | Instead of an image, a generated cover: `{ preset: "eclipse" \| "noir" \| "solar" \| "prism", seed }`. |
-| `framing` | For films, `"poster"` (2:3) or `"still"` (16:9). Songs are always square. |
-| `youtubeId` or `vimeoId`, `videoTitle`, `videoLabel`, `videoNote` | The video: the 11-character YouTube ID (from `watch?v=WhWc3b3KhnY`, it is `WhWc3b3KhnY`) or a Vimeo ID, the player's accessible name, the section heading and an optional caption. The video's owner must allow embedding. |
-| `highlight`, `tracks`, `duration`, `label` | Songs: the lyric highlight, the tracklist (`{ title, duration }`), the total duration and the label. |
-| `runtime`, `note`, `laurels`, `specs` | Films: the runtime in minutes, the director's note, festival selections, and `{ aspectRatio, language, studio, pipeline }`. |
-| `credits` | Role and name pairs, in billing order. |
-| `links` | Any of `spotify`, `apple`, `ytmusic`, `youtube`, `soundcloud`, `vimeo`, `letterboxd`, `imdb`, `instagram`, `website`. Leave one out to hide its card. |
-| `sample` | Shows the "Sample" badge and tags every link "Demo". Set it to `false` for a real release. |
-
-Covers in `public/` go through `next/image`. A hosted cover is shown as is; to optimise hosted images too, add their host to `images.remotePatterns` in [`next.config.ts`](next.config.ts).
-
-### Fill Sample
-
-What **Fill Sample** puts in the Studio, one release per format, is in [`content/studio-sample.ts`](content/studio-sample.ts). The format's release types, genres and quick credit roles are in `FORMAT_CONFIG` in [`lib/studio-model.ts`](lib/studio-model.ts).
-
-### Look and feel
-
-Colours, radii, shadows and animations shared by the site are design tokens in the `@theme` block of [`app/globals.css`](app/globals.css):
-
-- sage `#d4e4c8`
-- stone `#ecece6`
-- forest `#132215`
-- lime `#b8ff1a`
-
-The same file holds a few shared classes, such as `.sheet`, `.badge` and `.btn-pill`. The typefaces are set in [`app/layout.tsx`](app/layout.tsx).
-
-Each screen has its own palette and styles:
-
-- **Home**: [`components/home/home.css`](components/home/home.css), with classes starting `home-`. The sculpture's shape and resting pose are in [`components/home/sculpture-geometry.ts`](components/home/sculpture-geometry.ts), which both the canvas and the social card use.
-- **Studio**: [`components/studio/studio.css`](components/studio/studio.css), with classes starting `st-`. Its tokens (obsidian `#0c1a11`, lime `#c4ff3a` and the stone canvas) are at the top.
-- **Release page**, plus the 404 and "release not found" pages: [`components/release.css`](components/release.css), with classes starting `rv-`. Its Alabaster palette is a set of variables at the top.
-
-The FIRSTLIGHT wordmark in every page's top bar and footer is one component, [`components/brand-mark.tsx`](components/brand-mark.tsx), styled in [`components/brand-mark.css`](components/brand-mark.css) to match the home page's.
-
-Generated covers are drawn in [`lib/cover-art.ts`](lib/cover-art.ts).
+- **The sample release** at `/r/all-the-blue-hills` is [`content/release.ts`](content/release.ts). Set `sample: false` to remove the Sample badge and Demo tags. Covers in `public/` are optimised with `next/image`; other hosts are shown as plain images.
+- **Fill Sample's content** is [`content/studio-sample.ts`](content/studio-sample.ts).
+- **Release types, genres and quick credit roles** are in `FORMAT_CONFIG` in [`lib/studio-model.ts`](lib/studio-model.ts).
+- **Design tokens** are in the `@theme` block of [`app/globals.css`](app/globals.css). Each screen has its own stylesheet with a class prefix: `home-`, `st-` (Studio) and `rv-` (release page).
 
 ## Project structure
 
 ```
 app/
-  page.tsx                Home
-  studio/page.tsx         Studio
-  r/[slug]/page.tsx       Release pages: the sample is prerendered, others read their link
-  layout.tsx              Fonts, metadata, background lines
-  globals.css             Design tokens and shared classes
-  opengraph-image.tsx     1200×630 social card, generated at build time
-  not-found.tsx           404 page
-  icon.svg, favicon.ico, apple-icon.png, robots.ts, sitemap.ts
+  page.tsx                 Home
+  studio/page.tsx          Studio
+  r/[slug]/page.tsx        Release pages: the prerendered sample, or a Studio release read from its link
+  layout.tsx               Fonts, global metadata
+  opengraph-image.tsx      1200×630 social card, generated at build time
+  not-found.tsx            404 page
+  robots.ts, sitemap.ts, icon.svg, apple-icon.png, favicon.ico
+  globals.css              Tailwind and design tokens
 components/
-  home/                   Home stage, canvas sculpture, Open Studio button and their styles
-  studio/
-    studio.tsx            The Studio: drafts, validation, publishing, layout
-    details-card.tsx, cover-card.tsx, video-card.tsx, credits-card.tsx, links-card.tsx
-    live-preview.tsx      The preview stage and the phone's preview sheet
-    publish-dialog.tsx    The "live" dialog with the link
-    studio-fields.tsx     Shared field, error and radio-chip pieces
-    studio.css
-  brand-mark.tsx          The FIRSTLIGHT wordmark used in every top bar and footer
-  message-page.tsx        The 404 and "release not found" pages, and the shared footer
-  release-shell.tsx       The release page's top bar, with the wordmark alone
-  release-view.tsx        The release page layout
-  release.css
-  stored-release.tsx      Reads a Studio release from its link or this browser
-  generated-cover.tsx, platform-icon.tsx, toast.tsx, cover-image.tsx, …
+  home/                    Canvas sculpture (sculpture.ts, sculpture-geometry.ts), stage and Open Studio button
+  studio/                  studio.tsx (state, validation, publishing), one file per form card,
+                           live-preview.tsx, publish-dialog.tsx, studio-fields.tsx, studio.css
+  release-view.tsx         Release page layout
+  release-interactive.tsx  Client parts: cover play button, video theatre, Share dialog
+  stored-release.tsx       Decodes a release from the link or this browser's storage
+  release-shell.tsx, message-page.tsx, brand-mark.tsx, cover-image.tsx,
+  generated-cover.tsx, platform-icon.tsx, toast.tsx, background-lines.tsx, *.css
 content/
-  release.ts              ← the sample release
-  studio-sample.ts        ← what Fill Sample fills in
-  types.ts                What each field means
+  types.ts                 The Release type and platform list
+  release.ts               The built-in sample release
+  studio-sample.ts         What Fill Sample loads
 lib/
-  release.ts              Slugs, video parsing, link checks, encoding, storage
-  studio-model.ts         The Studio's drafts and how they become a release
-  studio-draft.ts         Keeps the drafts in this browser
-  cover-art.ts            Draws generated covers
-  image.ts, clipboard.ts
-public/artwork/           Sample cover
-assets/fonts/             Fonts for the social card (SIL Open Font License)
+  release.ts               Video parsing, URL checks, sanitising, link encoding, storage, JSON-LD
+  studio-model.ts          Draft model and draft → Release conversion
+  studio-draft.ts          Draft persistence in localStorage
+  cover-art.ts             Generated cover drawing
+  image.ts                 Resizes uploaded covers
+  clipboard.ts             Copy with a fallback
+public/artwork/            Sample cover photograph
+assets/fonts/              WOFF files used only by the social card renderer (SIL OFL)
+docs/                      README screenshots
 ```
 
-## Deploying to Vercel
+## Deployment
+
+The project deploys to [Vercel](https://vercel.com) without configuration:
 
 1. Push the repository to GitHub.
-2. In [Vercel](https://vercel.com/new), choose **Add New → Project** and import the repository. Vercel detects Next.js; no build settings or environment variables are needed.
+2. In Vercel, choose **Add New → Project** and import the repository. Next.js is detected; no build settings or environment variables are needed.
 3. Click **Deploy**.
 
-To deploy from the command line instead, run `npx vercel` for a preview and `npx vercel --prod` for production.
+From the command line: `npx vercel` for a preview, `npx vercel --prod` for production.
 
-On Vercel, the site uses the project's production domain for canonical links, the sitemap and social cards. When hosting elsewhere, set `NEXT_PUBLIC_SITE_URL` to the site's address, for example `https://www.example.com`.
+On Vercel, canonical links, the sitemap and social cards use the project's production domain. On other hosts, set `NEXT_PUBLIC_SITE_URL` (for example `https://www.example.com`). Studio release pages are rendered on request, so the app needs a Node.js server; a static export isn't supported.
 
 ## Accessibility
 
-- **Structure.** Semantic landmarks, one `h1` per page, and section headings for the Studio's cards and the release sections.
-- **Keyboard.** Every control works from the keyboard and shows a visible focus ring.
-- **Choices.** The Studio's formats, release types, framings and video headings are native radio buttons in labelled fieldsets, so the arrow keys move between them. Genres use `aria-pressed`, and the optional details drawer uses `aria-expanded`.
-- **Dialogs.** The publish dialog and the phone's preview sheet are native `<dialog>` elements: they keep focus inside, close on Escape and return focus when they close. The Studio asks before replacing or clearing a draft.
-- **Form.** Required fields and errors use `required`, `aria-invalid` and `aria-describedby`. The cursor moves to the first problem, and errors are written as what to do ("Enter a song title.").
-- **Announcements.** Toasts and the video confirmation are announced through live regions. Generated covers have text alternatives.
-- **Touch.** On touch screens, chips, buttons and toggles are at least 44 pixels tall.
-- **Contrast.** Text meets WCAG AA contrast on every page.
-- **Forced colours.** In Windows High Contrast mode, gradient lettering turns to plain text, cards and buttons keep visible edges, and chosen options take the system's selection colours.
-- **Motion.** Pages use short fades and lifts. The home page's record turns and floats, the Studio's preview moves when you press play, and the release page's record slides out when the video starts. Under `prefers-reduced-motion` all of it stops: the home record is drawn once and redrawn only when you use it.
+- Semantic landmarks, one `h1` per page, and headed sections.
+- Every control is keyboard-operable with a visible focus ring. Format, release type, framing and video heading are native radio groups.
+- Dialogs are native `<dialog>` elements: focus stays inside, Escape closes them, and focus returns on close.
+- Form fields use `required`, `aria-invalid` and `aria-describedby`. Toasts and confirmations are announced through live regions.
+- Touch targets are at least 44 px. Hover effects apply only on devices that can hover.
+- `prefers-reduced-motion` stops the sculpture, the record and other animation. Windows forced-colours mode keeps borders and selection states visible.
 
-## Sample content and credits
+During development, pages and dialogs were checked with axe-core in Playwright at phone and desktop sizes. Those scripts aren't part of this repository.
 
-- **Releases.** *All the Blue Hills*, *Midnight Echoes*, *Glass Meridian*, their people and their festivals are fictional. Their streaming links point to each platform's home page and are tagged "Demo".
-- **Sample cover photographs.** Via [Unsplash](https://unsplash.com), used under the [Unsplash License](https://unsplash.com/license).
-- **Placeholder videos.**
-  - [*Spring*](https://www.youtube.com/watch?v=WhWc3b3KhnY), an open movie by Blender Studio, on the sample release and the film sample.
-  - [DEAF KEV – Invincible](https://www.youtube.com/watch?v=J2X5mJ3HDYE), a copyright-free track from NoCopyrightSounds, in the song sample.
+## Known limitations
 
-  Both are embedded from YouTube.
-- **Typefaces.** [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans), [Space Grotesk](https://github.com/floriankarsten/space-grotesk), [Instrument Serif](https://github.com/Instrument/instrument-serif), [Syne](https://gitlab.com/bonjour-monde/fonderie/syne-typeface), [Unbounded](https://github.com/googlefonts/unbounded) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), all under the SIL Open Font License 1.1.
+- **No accounts or server storage.** A release exists only in its link and in the creator's browser. Links can't be edited or revoked: editing the draft and publishing again gives a new link, and older links keep their old content.
+- **Uploaded covers don't travel.** Other viewers see the page without an uploaded image (see [Uploaded artwork](#uploaded-artwork)).
+- **Long links.** A full release is roughly 900–1,000 characters. Some apps truncate or wrap long URLs.
+- **Generic social previews.** The release data never reaches the server, so shared Studio links show the site's general Open Graph card rather than the release's cover and title. Search engines don't index them (`noindex`).
+- **Content appears after JavaScript runs.** Studio release pages render in the browser; with JavaScript off, they show only an empty loading card.
+- **Storage is per browser.** Drafts and saved releases don't sync across devices or browsers, and clearing site data removes them.
+- **Platform links are not verified.** The app checks that a link is a valid web address, not that it points to the right release. Videos must allow embedding.
+- **No automated tests in the repository.** Quality checks are TypeScript and ESLint.
+
+## Roadmap
+
+Planned, not implemented:
+
+- Optional server storage with short links, which would also enable editing and per-release social cards.
+- Image hosting for uploaded covers, so they travel with the release.
+- A committed end-to-end and accessibility test suite run in CI.
+- Import and export of a release as JSON.
+
+## Credits
+
+- **Sample content.** *All the Blue Hills*, *Midnight Echoes*, *Glass Meridian*, their people and their festivals are fictional. Their streaming links point to each platform's home page and are tagged "Demo".
+- **Photographs.** Sample covers via [Unsplash](https://unsplash.com), under the [Unsplash License](https://unsplash.com/license).
+- **Placeholder videos**, embedded from YouTube:
+  - [*Spring*](https://www.youtube.com/watch?v=WhWc3b3KhnY) by Blender Studio, on the sample release and the film sample;
+  - [DEAF KEV – Invincible](https://www.youtube.com/watch?v=J2X5mJ3HDYE) from NoCopyrightSounds, on the song sample.
+- **Typefaces.** [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans), [Space Grotesk](https://github.com/floriankarsten/space-grotesk), [Instrument Serif](https://github.com/Instrument/instrument-serif), [Syne](https://gitlab.com/bonjour-monde/fonderie/syne-typeface), [Unbounded](https://github.com/googlefonts/unbounded) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), under the SIL Open Font License 1.1.
+- **Icons.** [Lucide](https://lucide.dev) (ISC License).
