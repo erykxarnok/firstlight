@@ -3,7 +3,7 @@
 import { ArrowRight, ArrowUpRight, Copy, Pause, Play, Sparkles, X } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { FORMAT_PLATFORMS, PLATFORMS } from "@/content/types";
-import { formatRuntime, getFormatLine, linkAction, normalizeUrl, parseVideo } from "@/lib/release";
+import { formatRuntime, getFormatLine, linkAction, normalizeUrl } from "@/lib/release";
 import { effectiveCover, type StudioState } from "@/lib/studio-model";
 import { PlatformIcon } from "../platform-icon";
 import { CoverArt, draftFraming } from "./cover-art";
@@ -32,7 +32,6 @@ export function StagePreview({ state }: PreviewProps) {
   const draft = state.drafts[format];
   const music = format === "music";
   const cover = effectiveCover(draft);
-  const video = parseVideo(draft.video);
   const links = FORMAT_PLATFORMS[format].flatMap((key) => {
     const href = normalizeUrl(draft.links[key] ?? "");
     return href ? [{ key, href, label: PLATFORMS.find((p) => p.key === key)!.label }] : [];
@@ -155,23 +154,6 @@ export function StagePreview({ state }: PreviewProps) {
                 ))}
               </div>
             ) : null}
-          </div>
-
-          <div className="st-teaser">
-            {playButton("st-teaser-play")}
-            <div className="st-teaser-mid">
-              <div className="st-teaser-top">
-                <span className="st-teaser-name">
-                  {music ? tracks[0]?.title.trim() || "Music video" : draft.videoLabel}
-                </span>
-                <span>{video ? (video.provider === "youtube" ? "YouTube" : "Vimeo") : "No video yet"}</span>
-              </div>
-              <div className="st-wave" aria-hidden="true">
-                {Array.from({ length: 14 }, (_, index) => (
-                  <span key={index} style={{ animationDelay: `${(index * 0.07).toFixed(2)}s` }} />
-                ))}
-              </div>
-            </div>
           </div>
 
           <p className="st-alab-story">

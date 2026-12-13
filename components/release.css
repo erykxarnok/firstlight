@@ -113,9 +113,11 @@ html:has(.rv) body {
     border-color 0.2s ease;
 }
 
-.rv-pill:hover {
-  border-color: var(--rv-ink);
-  transform: translateY(-1px);
+@media (hover: hover) {
+  .rv-pill:hover {
+    border-color: var(--rv-ink);
+    transform: translateY(-1px);
+  }
 }
 
 @media (pointer: coarse) {
@@ -343,10 +345,12 @@ html:has(.rv) body {
   height: 58px;
 }
 
-.rv-center-play:hover,
+@media (hover: hover) {
+  .rv-center-play:hover,
 .rv-poster:hover .rv-big-play {
-  background: var(--rv-ink);
-  transform: translate(-50%, -50%) scale(1.07);
+    background: var(--rv-ink);
+    transform: translate(-50%, -50%) scale(1.07);
+  }
 }
 
 .rv-center-play:active {
@@ -480,8 +484,10 @@ html:has(.rv) body {
     border-color 0.2s ease;
 }
 
-.rv-btn:hover {
-  transform: translateY(-1px);
+@media (hover: hover) {
+  .rv-btn:hover {
+    transform: translateY(-1px);
+  }
 }
 
 .rv-btn:active {
@@ -493,8 +499,10 @@ html:has(.rv) body {
   color: #ffffff;
 }
 
-.rv-btn-dark:hover {
-  background: #173320;
+@media (hover: hover) {
+  .rv-btn-dark:hover {
+    background: #173320;
+  }
 }
 
 .rv-btn-light {
@@ -503,9 +511,11 @@ html:has(.rv) body {
   color: var(--rv-ink);
 }
 
-.rv-btn-light:hover {
-  border-color: var(--rv-ink);
-  background: var(--rv-inset);
+@media (hover: hover) {
+  .rv-btn-light:hover {
+    border-color: var(--rv-ink);
+    background: var(--rv-inset);
+  }
 }
 
 /* The hero's main button takes the row's spare width. */
@@ -632,8 +642,10 @@ html:has(.rv) body {
   transition: background-color 0.18s ease;
 }
 
-.rv-track:hover {
-  background: var(--rv-inset);
+@media (hover: hover) {
+  .rv-track:hover {
+    background: var(--rv-inset);
+  }
 }
 
 .rv-track-num {
@@ -684,34 +696,49 @@ html:has(.rv) body {
 
 /* ---------------------------------------------------------------- credits */
 
+/* Two columns of compact tiles; an odd last one takes the full row. */
 .rv-credits {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .rv-credit {
   display: flex;
+  min-width: 0;
   flex-direction: column;
-  gap: 4px;
-  padding: 16px 20px;
+  justify-content: center;
+  gap: 5px;
+  padding: 14px 16px;
   border: 1px solid var(--rv-border-soft);
-  border-radius: 18px;
+  border-radius: 16px;
   background: var(--rv-inset);
+}
+
+.rv-credit:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 
 .rv-credit dt {
   color: var(--rv-ink-muted);
   font-family: var(--rv-mono);
-  font-size: 12px;
+  font-size: 11px;
+  line-height: 1.35;
 }
 
 .rv-credit dd {
   color: var(--rv-ink);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.01em;
+  line-height: 1.3;
   overflow-wrap: anywhere;
+}
+
+@media (max-width: 340px) {
+  .rv-credits {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ---------------------------------------------------------------- links */
@@ -720,6 +747,10 @@ html:has(.rv) body {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+}
+
+.rv-links > li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 
 @media (max-width: 360px) {
@@ -745,10 +776,12 @@ html:has(.rv) body {
     background-color 0.2s ease;
 }
 
-.rv-link:hover {
-  border-color: var(--rv-border-strong);
-  background: var(--rv-inset);
-  transform: translateY(-1px);
+@media (hover: hover) {
+  .rv-link:hover {
+    border-color: var(--rv-border-strong);
+    background: var(--rv-inset);
+    transform: translateY(-1px);
+  }
 }
 
 .rv-link:active {
@@ -813,9 +846,11 @@ html:has(.rv) body {
   }
 }
 
-.rv-link:hover .rv-link-arrow {
-  color: var(--rv-ink);
-  transform: translate(2.5px, -2.5px);
+@media (hover: hover) {
+  .rv-link:hover .rv-link-arrow {
+    color: var(--rv-ink);
+    transform: translate(2.5px, -2.5px);
+  }
 }
 
 /* ---------------------------------------------------------------- error pages */
@@ -841,7 +876,7 @@ html:has(.rv) body {
 .rv-footer {
   display: flex;
   justify-content: center;
-  padding: 44px 20px calc(env(safe-area-inset-bottom, 0px) + 64px);
+  padding: 40px 20px calc(env(safe-area-inset-bottom, 0px) + 40px);
   color: #5f6862;
   font-family: var(--rv-mono);
   font-size: 11px;
@@ -922,8 +957,10 @@ html:has(.rv) body {
   color: var(--rv-ink);
 }
 
-.rv-close:hover {
-  background: #eceee8;
+@media (hover: hover) {
+  .rv-close:hover {
+    background: #eceee8;
+  }
 }
 
 @media (pointer: coarse) {

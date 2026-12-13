@@ -14,7 +14,7 @@ There is no database and no sign-in. A published page travels inside its own lin
   <img src="docs/home.jpg" alt="Home: the FIRSTLIGHT wordmark and the headline Your work deserves a spotlight on pale stone, above a vinyl record, a frosted lime glass box and a play button floating on a lime band, with a pale Open Studio button on dark green." width="100%">
 </p>
 <p>
-  <img src="docs/studio.jpg" alt="Studio: the headline Shape your release above a Song and Short Film switch and the song's core details, beside a light live preview of Midnight Echoes by Kaelen Voss with its cover on a vinyl sleeve, a play button, genre chips and a teaser strip." width="66%">
+  <img src="docs/studio.jpg" alt="Studio: the headline Shape your release above a Song and Short Film switch and the song's core details, beside a light live preview of Midnight Echoes by Kaelen Voss with its cover on a vinyl sleeve, a play button, genre chips, the liner note and the lyric highlight." width="66%">
   <img src="docs/release.jpg" alt="Release page on a phone: the FIRSTLIGHT wordmark alone in the top bar above a white card with a mountain-ridge still and a play button, the format line Short Film, 27 November 2026, 17 min, a Sample badge, the title All the Blue Hills, Directed by Maren Holt · Drama · Nature, the description and the buttons Watch on YouTube and Share." width="31%">
 </p>
 
@@ -52,7 +52,7 @@ There is no database and no sign-in. A published page travels inside its own lin
   - films: YouTube, Vimeo, Letterboxd, IMDb, Instagram, and X or an official site.
 
   Bare domains get `https://`; anything that isn't a web address is flagged.
-- **Live preview.** A card that updates as you type: the cover on a record and sleeve (or in a film frame), the title and genres, the video, the story, a lyric or director's quote, laurels, a facts row whose cells open the tracklist, credits, details or specs, and the links. Its play buttons set the preview's motion going; they make no sound. Before a title or name is typed it shows stand-ins. On a phone, the **Live Preview** button opens it as a sheet that a swipe down closes.
+- **Live preview.** A card that updates as you type: the cover on a record and sleeve (or in a film frame), the title and genres, the story, a lyric or director's quote, laurels, a facts row whose cells open the tracklist, credits, details or specs, and the links. Its play button sets the preview's motion going; it makes no sound. Before a title or name is typed it shows stand-ins. On a phone, the **Live Preview** button opens it as a sheet that a swipe down closes.
 - **Full Page ↗** opens the release page as it stands now; the browser's Back button brings you back to the same draft.
 - **Page address.** It follows the title, and you can edit it. **Copy** copies a working link to the page.
 - **Fill Sample** fills in a complete example song or film. If the draft holds your own work, it asks first.
@@ -75,8 +75,8 @@ One centred column of white cards on pale stone, under a top bar that holds the 
   - The main link's button (for example **Listen on Spotify**, or **Watch on YouTube** for a film) and **Share**, which shows the link with **Copy Link**.
 - **Theatre**, when there is a video. It shows the video's still with a play button; pressing it loads the player. YouTube uses its privacy-enhanced `youtube-nocookie.com` embed, and Vimeo its player with do-not-track.
 - **Songs** add a "Liner Notes & Tracklist" card: the lyric highlight as a quote, the tracklist, and the duration and label. **Films** add a "Director's Note" card, with the specs and festival selections as small chips.
-- **Production Credits**, one row per credit.
-- **Listen & Connect** (or **Watch & Connect**): a two-column grid of links. Each opens in a new tab.
+- **Production Credits**, in a two-column grid of compact tiles.
+- **Listen & Connect** (or **Watch & Connect**): a two-column grid of links; an odd last one spans the row. Each opens in a new tab.
 - The footer: "Built with FIRSTLIGHT".
 
 **Sample content is always labelled.** The built-in sample and anything made with **Fill Sample** show a "Sample" badge, a note under the placeholder video and a "Demo" tag on every link. Typing your own title, name or video makes the draft yours, and the badge and note go. A link to a platform's home page (for example `https://open.spotify.com`) also gets the "Demo" tag on any release, so a placeholder is never mistaken for the real thing.
