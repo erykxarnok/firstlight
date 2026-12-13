@@ -57,17 +57,13 @@ export function MessagePage({ label, title, children, actions }: MessagePageProp
   );
 }
 
-/** The light pages' footer: "Built with FIRSTLIGHT" and a way into the Studio. */
+/** The light pages' footer: "Built with FIRSTLIGHT". */
 export function SiteFooter() {
   return (
     <footer className="rv-footer">
       <span className="rv-footer-built">
         Built with <BrandMark size="small" />
       </span>
-      <Link href="/studio" className="rv-footer-link">
-        Create a release page
-        <ArrowRight aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={2.25} />
-      </Link>
     </footer>
   );
 }
