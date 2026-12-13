@@ -53,7 +53,7 @@ There is no database and no sign-in. A published page travels inside its own lin
 
   Bare domains get `https://`; anything that isn't a web address is flagged.
 - **Live preview.** A card that updates as you type: the cover on a record and sleeve (or in a film frame), the title and genres, the video, the story, a lyric or director's quote, laurels, a facts row whose cells open the tracklist, credits, details or specs, and the links. Its play buttons set the preview's motion going; they make no sound. Before a title or name is typed it shows stand-ins. On a phone, the **Live Preview** button opens it as a sheet that a swipe down closes.
-- **Full Page ↗** opens the release page as it stands now, and **← Studio** brings you back to the same draft.
+- **Full Page ↗** opens the release page as it stands now; the browser's Back button brings you back to the same draft.
 - **Page address.** It follows the title, and you can edit it. **Copy** copies a working link to the page.
 - **Fill Sample** fills in a complete example song or film. If the draft holds your own work, it asks first.
 - **Publish & Get URL** opens a "Live on Firstlight" dialog:
@@ -70,12 +70,12 @@ There is no database and no sign-in. A published page travels inside its own lin
   - The cover: a sleeve on a vinyl record for songs, and a poster or still with viewfinder corners for films.
   - A format line, such as "Song · EP · December 2026" or "Short Film · 2026 · 11 min".
   - The title, artist or "Directed by", genre chips and the description. Songs add their duration and label.
+  - The top bar holds the FIRSTLIGHT wordmark alone.
   - The main link's button (for example **Listen on Spotify**) and **Share & QR**, which shows the link with **Copy URL**, a QR code and **Download QR PNG**.
 - **Theatre**, when there is a video. It shows the video's still with a play button; pressing it (or the play button on the cover) loads the player. YouTube uses its privacy-enhanced `youtube-nocookie.com` embed, and Vimeo its player with do-not-track. **Visualizer** swaps the player for a moving picture drawn from the cover; it has no sound.
 - **Songs** add the lyric highlight and the tracklist. **Films** add their selections and laurels, the director's note and the tech specs.
 - **Listen & Connect** (or **Watch & Connect**): one card per link. Each opens in a new tab.
 - **Production Credits**.
-- **Share** in the top bar: opens the device's share sheet where there is one, and otherwise copies the link and confirms with a toast.
 
 **Sample content is always labelled.** The built-in sample and anything made with **Fill Sample** show a "Sample" badge, a note under the placeholder video and a "Demo" tag on every link. Typing your own title, name or video makes the draft yours, and the badge and note go. A link to a platform's home page (for example `https://open.spotify.com`) also gets the "Demo" tag on any release, so a placeholder is never mistaken for the real thing.
 
@@ -206,11 +206,11 @@ components/
     studio.css
   brand-mark.tsx          The FIRSTLIGHT wordmark used in every top bar and footer
   message-page.tsx        The 404 and "release not found" pages, and the shared footer
-  release-shell.tsx       The release page's top bar
+  release-shell.tsx       The release page's top bar, with the wordmark alone
   release-view.tsx        The release page layout
   release.css
   stored-release.tsx      Reads a Studio release from its link or this browser
-  generated-cover.tsx, platform-icon.tsx, share-button.tsx, toast.tsx, cover-image.tsx, …
+  generated-cover.tsx, platform-icon.tsx, toast.tsx, cover-image.tsx, …
 content/
   release.ts              ← the sample release
   studio-sample.ts        ← what Fill Sample fills in

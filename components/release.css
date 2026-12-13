@@ -77,6 +77,16 @@
   justify-self: end;
 }
 
+/* The release page's bar holds the wordmark alone, in the centre. */
+.rv-bar-inner.rv-bar-solo {
+  grid-template-columns: auto;
+  justify-content: center;
+}
+
+.rv-bar-inner.rv-bar-solo > :only-child {
+  justify-self: center;
+}
+
 .rv-pill {
   display: inline-flex;
   height: 38px;
@@ -100,18 +110,6 @@
 .rv-pill:hover {
   border-color: var(--rv-border-strong);
   transform: translateY(-1px);
-}
-
-.rv-pill-sage {
-  border-color: rgb(43 89 16 / 0.16);
-  background: var(--rv-sage);
-  color: var(--rv-sage-ink);
-  font-weight: 700;
-}
-
-.rv-pill-sage:hover {
-  border-color: rgb(43 89 16 / 0.3);
-  background: #dcf4a6;
 }
 
 @media (max-width: 400px) {

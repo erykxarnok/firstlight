@@ -5,7 +5,6 @@ import { PLATFORMS, type Framing, type Release } from "@/content/types";
 import {
   getFormatLine,
   getFraming,
-  getTypeLabel,
   getVideoLabel,
   isPlaceholderLink,
   vimeoEmbedUrl,
@@ -69,13 +68,7 @@ export function ReleaseView({ release, sharePath }: ReleaseViewProps) {
     : null;
 
   return (
-    <ReleaseShell
-      share={{
-        title: `${release.title} — ${release.artist}`,
-        text: release.description || `${getTypeLabel(release.type)} by ${release.artist}`,
-        path: sharePath,
-      }}
-    >
+    <ReleaseShell>
       <main className="rv-main">
         <article className="rv-stack" aria-labelledby={`${ids}-title`}>
           <section className="rv-card rv-hero">
