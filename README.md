@@ -8,7 +8,7 @@ It has three screens:
 - **Studio** (`/studio`) is a workbench for the release's details, with a live preview beside it. **Publish & Get URL** gives you a link to the finished page and a QR code for it.
 - **Release page** (`/r/<slug>`) is the public page that people see, on a light stone (Alabaster) palette.
 
-There is no database and no sign-in. A published page travels inside its own link (see [How release links work](#how-release-links-work)), so the app deploys as a static site and every link works on any device.
+There is no database and no sign-in. A published page travels inside its own link (see [How release links work](#how-release-links-work)), so every link works on any device. The only server code is the Studio's link lookup, which reads a service's public details and keeps nothing.
 
 <p>
   <img src="docs/home.jpg" alt="Home: the FIRSTLIGHT wordmark and the headline Your work deserves a spotlight on pale stone, above a vinyl record, a frosted lime glass box and a play button floating on a lime band, with a pale Open Studio button on dark green." width="100%">
@@ -30,6 +30,20 @@ There is no database and no sign-in. A published page travels inside its own lin
 
 **Studio**
 
+- **Start from a link.** Paste a song, album, video or film link and press **Fill details**; a pasted link is read straight away. The Studio fills in what that service shares publicly, and you change or add the rest:
+
+  | Link | What it can fill |
+  | --- | --- |
+  | Apple Music (song or album) | Title, artist, release date, genre, Single/EP/Album, cover, duration, and an album's tracklist |
+  | Spotify (track or album) | Title, cover, and where the page shares them, artist, year and duration |
+  | SoundCloud | Title, artist, cover, description |
+  | YouTube, YouTube Music | Title and cover. For songs, the artist from "Artist - Title" or the channel. For films, the title without "Official Trailer"; the channel isn't used as the director, because it is often the distributor |
+  | Vimeo | Title, creator, cover, date, runtime, description |
+  | IMDb, Letterboxd | Title, director, year, runtime, genres, description, poster, where the page shares them |
+
+  Only empty fields are filled; anything you typed is kept, and the result line says which fields came from the link and which were yours. A sample draft counts as empty. The link itself goes where it belongs: the video field, or that platform's link. A music service switches the Studio to Song, and IMDb or Letterboxd to Short Film. **Undo** puts the draft back as it was. Nothing is invented: a field the service doesn't share stays empty.
+
+  The lookup runs on the server at `/api/lookup`. It accepts only links from these services and contacts only their official public addresses: oEmbed for YouTube, Vimeo, Spotify and SoundCloud, Apple's iTunes lookup API, and the public film pages of IMDb and Letterboxd. Redirects are re-checked, answers are size-capped and time out after 7 seconds, and every value is cleaned and length-capped. If a service refuses or shares nothing, the Studio says so and you fill the details in yourself.
 - **Two formats, two drafts.** Choose Song or Short Film. Each keeps its own draft, so switching back and forth loses nothing. Drafts are kept in this browser, so a reload or a later visit picks up where you left off. **Reset** clears the current draft, after asking.
 - **Core details.** Title and artist (or director) are required. A missing one is flagged on the field, and the cursor jumps to the first problem. There is also a release type (Single, EP, Album… or Short Film, Documentary, Animation…) and a description with a character count:
   - Songs get a release date, with quick chips for **Out Now**, the current month and **Upcoming**.
@@ -193,6 +207,7 @@ app/
   page.tsx                Home
   studio/page.tsx         Studio
   r/[slug]/page.tsx       Release pages: the sample is prerendered, others read their link
+  api/lookup/route.ts     Reads a song or film link's public details for the Studio
   layout.tsx              Fonts, metadata, background lines
   globals.css             Design tokens and shared classes
   opengraph-image.tsx     1200×630 social card, generated at build time
@@ -202,6 +217,7 @@ components/
   home/                   Home stage, canvas sculpture, Open Studio button and their styles
   studio/
     studio.tsx            The Studio: drafts, validation, publishing, layout
+    link-start-card.tsx   "Start from a link": paste a link, fill the draft, undo
     details-card.tsx, cover-card.tsx, video-card.tsx, credits-card.tsx, links-card.tsx
     live-preview.tsx      The preview stage and the phone's preview sheet
     publish-dialog.tsx    The "live" dialog with the link and QR code
@@ -222,6 +238,9 @@ lib/
   release.ts              Slugs, video parsing, link checks, encoding, storage
   studio-model.ts         The Studio's drafts and how they become a release
   studio-draft.ts         Keeps the drafts in this browser
+  link-identify.ts        Which service a link is from (no network)
+  link-lookup.ts          Fetches and reads each service's public details
+  studio-autofill.ts      Puts those details into empty draft fields
   cover-art.ts            Draws generated covers
   qr.ts                   Draws QR codes
   image.ts, clipboard.ts

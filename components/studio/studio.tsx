@@ -28,6 +28,7 @@ import { LinksCard } from "./links-card";
 import { LiveLabel, PreviewSheet, SlugPill, StagePreview } from "./live-preview";
 import { PublishDialog, type Published } from "./publish-dialog";
 import { FIELD_IDS, type CardProps, type Errors, type FieldKey } from "./studio-fields";
+import { LinkStartCard } from "./link-start-card";
 import { VideoCard } from "./video-card";
 
 const noSubscribe = () => () => {};
@@ -229,6 +230,15 @@ export function Studio() {
 
         <div className="st-split">
           <form noValidate onSubmit={publish} className="st-form" aria-label="Release details">
+            <LinkStartCard
+              format={format}
+              drafts={studio.drafts}
+              switchFormat={switchFormat}
+              update={update}
+              clearErrors={() => setErrors({})}
+              notify={toast.show}
+            />
+
             <fieldset className="st-format">
               <legend className="sr-only">Release format</legend>
               <div className="st-format-grid">
