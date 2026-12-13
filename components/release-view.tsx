@@ -15,7 +15,7 @@ import {
 import { CoverImage } from "./cover-image";
 import { GeneratedCover } from "./generated-cover";
 import { PlatformIcon } from "./platform-icon";
-import { HeroArt, ShareQr, TeaserBar, Theater, type TheaterVideo } from "./release-interactive";
+import { HeroArt, ShareQr, Theater, type TheaterVideo } from "./release-interactive";
 import { ReleaseShell } from "./release-shell";
 
 type ReleaseViewProps = {
@@ -126,7 +126,6 @@ export function ReleaseView({ release, sharePath }: ReleaseViewProps) {
               {release.description ? <p className="rv-description">{release.description}</p> : null}
             </div>
 
-            {theater ? <TeaserBar theaterId={theaterId} label={`Play the ${kind.toLowerCase()}`} provider={theater.provider} /> : null}
 
             <div className="rv-actions">
               {primary ? (

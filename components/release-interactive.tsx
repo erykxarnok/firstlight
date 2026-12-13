@@ -82,40 +82,12 @@ export function HeroArt({ children, music, framing, theaterId, playLabel }: Hero
   );
 }
 
-/** Bar heights for the teaser's waveform, in percent. */
-const WAVE = [24, 42, 34, 62, 82, 52, 70, 92, 58, 46, 76, 100, 72, 50, 86, 66, 42, 74, 94, 60, 44, 80, 64, 48, 72, 56, 38, 66, 52, 40, 32, 24];
-
-/**
- * The teaser strip under the description: a play button that starts the video in
- * the theatre, and a waveform that moves while it plays. It makes no sound itself.
- */
-export function TeaserBar({ theaterId, label, provider }: { theaterId: string; label: string; provider: string }) {
-  const started = useVideoStarted();
-  return (
-    <div className="rv-teaser" data-playing={started || undefined}>
-      <button type="button" className="rv-teaser-play" aria-label={label} onClick={() => playVideo(theaterId)}>
-        <Play aria-hidden="true" className="size-3.5 translate-x-px" fill="currentColor" strokeWidth={0} />
-      </button>
-      <div className="rv-wave" aria-hidden="true">
-        {WAVE.map((height, index) => (
-          <span key={index} style={{ height: `${height}%`, animationDelay: `${(index % 8) * -0.14}s` }} />
-        ))}
-      </div>
-      <span className="rv-teaser-label">{started ? "Playing below" : provider}</span>
-    </div>
-  );
-}
-
-/** The video, loaded when the visitor presses play, or a moving visualizer. */
+/** The video, loaded when the visitor presses play. */
 export function Theater({ video, heading }: { video: TheaterVideo; heading: ReactNode }) {
-  const [mode, setMode] = useState<"video" | "visualizer">("video");
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    const play = () => {
-      setMode("video");
-      setLoaded(true);
-    };
+    const play = () => setLoaded(true);
     window.addEventListener(PLAY_EVENT, play);
     return () => window.removeEventListener(PLAY_EVENT, play);
   }, []);
@@ -124,149 +96,32 @@ export function Theater({ video, heading }: { video: TheaterVideo; heading: Reac
 
   return (
     <>
-      <div className="rv-card-head">
-        {heading}
-        <div className="rv-seg" role="group" aria-label="Show">
-          {(["video", "visualizer"] as const).map((option) => (
-            <button
-              key={option}
-              type="button"
-              className="rv-seg-btn"
-              aria-pressed={mode === option}
-              onClick={() => {
-                setMode(option);
-                if (option === "visualizer") setLoaded(false);
-              }}
-            >
-              {option === "video" ? "Video" : "Visualizer"}
-            </button>
-          ))}
+      <div className="rv-card-head">{heading}</div>
+      {loaded ? (
+        <div className="rv-viewport">
+          <iframe
+            src={`${video.src}${join}autoplay=1`}
+            title={video.title}
+            referrerPolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+          />
         </div>
-      </div>
-      {mode === "video" ? (
-        loaded ? (
-          <div className="rv-viewport">
-            <iframe
-              src={`${video.src}${join}autoplay=1`}
-              title={video.title}
-              referrerPolicy="strict-origin-when-cross-origin"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            />
-          </div>
-        ) : (
-          <button type="button" className="rv-viewport rv-poster" onClick={() => window.dispatchEvent(new Event(PLAY_EVENT))}>
-            {video.poster ? (
-              // The poster comes from the video host or the author's cover address.
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={video.poster} alt="" referrerPolicy="no-referrer" decoding="async" />
-            ) : null}
-            <span className="rv-big-play" aria-hidden="true">
-              <Play className="size-5 translate-x-px" fill="currentColor" strokeWidth={0} />
-            </span>
-            <span className="rv-viz-hud">{video.provider} · Tap to play</span>
-            <span className="sr-only">Play {video.title}</span>
-          </button>
-        )
       ) : (
-        <Visualizer />
+        <button type="button" className="rv-viewport rv-poster" onClick={() => window.dispatchEvent(new Event(PLAY_EVENT))}>
+          {video.poster ? (
+            // The poster comes from the video host or the author's cover address.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={video.poster} alt="" referrerPolicy="no-referrer" decoding="async" />
+          ) : null}
+          <span className="rv-big-play" aria-hidden="true">
+            <Play className="size-5 translate-x-px" fill="currentColor" strokeWidth={0} />
+          </span>
+          <span className="rv-viz-hud">{video.provider} · Tap to play</span>
+          <span className="sr-only">Play {video.title}</span>
+        </button>
       )}
     </>
-  );
-}
-
-/**
- * Hairline rings, an ink wave and a lime dot circling on pale stone: a moving
- * picture with no sound. Tapping it calms it or sets it going again.
- */
-function Visualizer() {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const [running, setRunning] = useState(true);
-  const runningRef = useRef(running);
-
-  useLayoutEffect(() => {
-    runningRef.current = running;
-  }, [running]);
-
-  useEffect(() => {
-    const element = canvas.current;
-    const g = element?.getContext("2d");
-    if (!element || !g) return;
-    const still = reducedMotion();
-    let frame = 0;
-    let amp = 1;
-    let clock = 0;
-    let last = 0;
-
-    const draw = (now: number) => {
-      const rect = element.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = rect.width;
-      const h = rect.height;
-      if (w > 0 && (element.width !== Math.round(w * dpr) || element.height !== Math.round(h * dpr))) {
-        element.width = Math.round(w * dpr);
-        element.height = Math.round(h * dpr);
-      }
-      g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      amp += ((runningRef.current ? 1 : 0.22) - amp) * 0.06;
-      // The clock slows with the motion, so calming it doesn't jump.
-      clock += last ? Math.min(now - last, 50) * 0.001 * (0.35 + amp * 0.65) : 0;
-      last = now;
-      const t = still ? 1.2 : clock;
-      const cx = w / 2;
-      const cy = h / 2;
-      const short = Math.min(w, h);
-
-      g.fillStyle = "#f6f7f4";
-      g.fillRect(0, 0, w, h);
-
-      for (let ring = 0; ring < 4; ring++) {
-        const radius = short * (0.15 + ring * 0.085) + Math.sin(t * (1.8 + ring * 0.3) + ring) * 7 * amp;
-        g.beginPath();
-        g.arc(cx, cy, radius, 0, Math.PI * 2);
-        g.strokeStyle = `rgba(14, 32, 20, ${0.16 - ring * 0.03})`;
-        g.lineWidth = 1.1;
-        g.stroke();
-      }
-
-      g.beginPath();
-      for (let x = 0; x <= w; x += 5) {
-        const nx = x / w;
-        const envelope = Math.sin(nx * Math.PI);
-        const y = cy + Math.sin(nx * 9 + t * 2.8) * 24 * amp * envelope + Math.cos(nx * 17 - t * 2.1) * 9 * amp * envelope;
-        if (x === 0) g.moveTo(x, y);
-        else g.lineTo(x, y);
-      }
-      g.strokeStyle = "#0e2014";
-      g.lineWidth = 1.8;
-      g.stroke();
-
-      const angle = t * 1.4;
-      const orbit = short * 0.235;
-      g.beginPath();
-      g.arc(cx + Math.cos(angle) * orbit, cy + Math.sin(angle) * orbit, 4, 0, Math.PI * 2);
-      g.fillStyle = "#b8f02e";
-      g.fill();
-
-      if (!still) frame = window.requestAnimationFrame(draw);
-    };
-    frame = window.requestAnimationFrame(draw);
-    return () => window.cancelAnimationFrame(frame);
-  }, []);
-
-  return (
-    <button
-      type="button"
-      className="rv-viewport rv-poster"
-      aria-pressed={running}
-      aria-label={running ? "Calm the visualizer (a moving picture, no sound)" : "Animate the visualizer (a moving picture, no sound)"}
-      onClick={() => setRunning((r) => !r)}
-    >
-      <canvas ref={canvas} aria-hidden="true" />
-      <span className="rv-viz-hud" aria-hidden="true">
-        Visualizer · No sound
-      </span>
-    </button>
   );
 }
 

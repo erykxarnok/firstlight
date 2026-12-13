@@ -15,7 +15,7 @@ There is no database and no sign-in. A published page travels inside its own lin
 </p>
 <p>
   <img src="docs/studio.jpg" alt="Studio: the headline Shape your release above a Song and Short Film switch and the song's core details, beside a light live preview of Midnight Echoes by Kaelen Voss with its cover on a vinyl sleeve, a play button, genre chips and a teaser strip." width="66%">
-  <img src="docs/release.jpg" alt="Release page on a phone: the FIRSTLIGHT wordmark alone in the top bar above a white card with a mountain-ridge still and a play button, the format line Short Film, 27 November 2026, 17 min, a Sample badge, the title All the Blue Hills, Directed by Maren Holt · Drama · Nature, the description, a teaser strip with a waveform, and the buttons Watch on YouTube and Share &amp; QR." width="31%">
+  <img src="docs/release.jpg" alt="Release page on a phone: the FIRSTLIGHT wordmark alone in the top bar above a white card with a mountain-ridge still and a play button, the format line Short Film, 27 November 2026, 17 min, a Sample badge, the title All the Blue Hills, Directed by Maren Holt · Drama · Nature, the description and the buttons Watch on YouTube and Share &amp; QR." width="31%">
 </p>
 
 ## Features
@@ -72,9 +72,9 @@ One centred column of white cards on pale stone, under a top bar that holds the 
   - The cover: a square sleeve with a record behind it for songs, and a 16:9 still or a 2:3 poster for films. When there is a video, a play button sits in its middle.
   - A format line, such as "Song · EP · December 2026" or "Short Film · 2026 · 11 min", and a "Sample" badge on samples.
   - The title, then the artist (or "Directed by …") and the genres on one line, then the description.
-  - A teaser strip when there is a video: its play button starts the video in the theatre below, and the waveform moves while it plays. The strip makes no sound itself. Pressing either play button also slides the record out from its sleeve.
+  - Pressing the cover's play button starts the video in the theatre below and slides the record out from its sleeve.
   - The main link's button (for example **Listen on Spotify**, or **Watch on YouTube** for a film) and **Share & QR**, which shows the link with **Copy Link**, a QR code and **Download QR PNG**.
-- **Theatre**, when there is a video. It shows the video's still with a play button; pressing it loads the player. YouTube uses its privacy-enhanced `youtube-nocookie.com` embed, and Vimeo its player with do-not-track. **Visualizer** swaps the player for a moving picture of rings and a wave; it has no sound, and tapping it calms it.
+- **Theatre**, when there is a video. It shows the video's still with a play button; pressing it loads the player. YouTube uses its privacy-enhanced `youtube-nocookie.com` embed, and Vimeo its player with do-not-track.
 - **Songs** add a "Liner Notes & Tracklist" card: the lyric highlight as a quote, the tracklist, and the duration and label. **Films** add a "Director's Note" card, with the specs and festival selections as small chips.
 - **Production Credits**, one row per credit.
 - **Listen & Connect** (or **Watch & Connect**): a two-column grid of links. Each opens in a new tab.
@@ -250,7 +250,7 @@ On Vercel, the site uses the project's production domain for canonical links, th
 - **Touch.** On touch screens, chips, buttons and toggles are at least 44 pixels tall.
 - **Contrast.** Text meets WCAG AA contrast on every page.
 - **Forced colours.** In Windows High Contrast mode, gradient lettering turns to plain text, cards and buttons keep visible edges, and chosen options take the system's selection colours.
-- **Motion.** Pages use short fades and lifts. The home page's record turns and floats, the Studio's preview moves when you press play, and the release page's record slides out and its visualizer moves. Under `prefers-reduced-motion` all of it stops: the home record is drawn once and redrawn only when you use it.
+- **Motion.** Pages use short fades and lifts. The home page's record turns and floats, the Studio's preview moves when you press play, and the release page's record slides out when the video starts. Under `prefers-reduced-motion` all of it stops: the home record is drawn once and redrawn only when you use it.
 
 ## Sample content and credits
 
