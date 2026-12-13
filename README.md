@@ -5,7 +5,7 @@
 It has three screens:
 
 - **Home** (`/`) is a full-screen welcome: the headline, a 3D record you can tilt and spin, and **Open Studio**, which takes you to the Studio.
-- **Studio** (`/studio`) is a workbench for the release's details, with a live preview beside it. **Publish & Get URL** gives you a link to the finished page and a QR code for it.
+- **Studio** (`/studio`) is a workbench for the release's details, with a live preview beside it. **Publish & Get URL** gives you a link to the finished page.
 - **Release page** (`/r/<slug>`) is the public page that people see, on a light stone (Alabaster) palette.
 
 There is no database and no sign-in. A published page travels inside its own link (see [How release links work](#how-release-links-work)), so the app deploys as a static site and every link works on any device.
@@ -59,7 +59,6 @@ There is no database and no sign-in. A published page travels inside its own lin
 - **Publish & Get URL** opens a "Live on Firstlight" dialog:
   - a summary with the cover, title and name;
   - the link, with **Copy URL**;
-  - a QR code that opens the page, with **Download QR PNG** (about 1200 pixels, for posters and stories);
   - **Open Release Page** and **Keep Editing**.
 
   The draft stays as it is, so you can change something and publish again.
@@ -126,7 +125,7 @@ The part after `#` never reaches a server. The release page decodes it in the vi
 
 Links made before compression was added (`#r=`, plain base64url JSON) still open. A browser without `CompressionStream` publishes in that older form.
 
-The QR code holds the same link. If a release has so much text that its link won't fit in a QR code, the dialog says so; the link itself still works.
+The release page's QR code holds the same link. If a release has so much text that its link won't fit in a QR code, the **Share & QR** dialog says so; the link itself still works.
 
 Three things follow from this design:
 
@@ -204,7 +203,7 @@ components/
     studio.tsx            The Studio: drafts, validation, publishing, layout
     details-card.tsx, cover-card.tsx, video-card.tsx, credits-card.tsx, links-card.tsx
     live-preview.tsx      The preview stage and the phone's preview sheet
-    publish-dialog.tsx    The "live" dialog with the link and QR code
+    publish-dialog.tsx    The "live" dialog with the link
     studio-fields.tsx     Shared field, error and radio-chip pieces
     studio.css
   brand-mark.tsx          The FIRSTLIGHT wordmark used in every top bar and footer

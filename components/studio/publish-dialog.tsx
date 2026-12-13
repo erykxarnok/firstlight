@@ -1,10 +1,9 @@
 "use client";
 
-import { ArrowRight, Check, Download, X } from "lucide-react";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ArrowRight, Check, X } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Release } from "@/content/types";
 import { copyToClipboard } from "@/lib/clipboard";
-import { drawQr, qrModules, qrPng } from "@/lib/qr";
 import { CoverImage } from "../cover-image";
 import { GeneratedCover } from "../generated-cover";
 import { useToast } from "../toast";
@@ -117,8 +116,6 @@ export function PublishDialog({ published, onClose }: PublishDialogProps) {
             </button>
           </div>
 
-          <QrPanel url={published.url} slug={published.release.slug} onDownload={() => toast.show("QR code downloaded")} />
-
           {published.coverLeftOut || !published.saved ? (
             <ul className="st-modal-notes">
               {published.coverLeftOut ? (
@@ -165,46 +162,4 @@ function SummaryCover({ release }: { release: Release }) {
     );
   }
   return <span className="st-pub-mono">FL</span>;
-}
-
-function QrPanel({ url, slug, onDownload }: { url: string; slug: string; onDownload: () => void }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const modules = useMemo(() => qrModules(url), [url]);
-
-  useEffect(() => {
-    if (canvas.current && modules) drawQr(canvas.current, modules, 4);
-  }, [modules]);
-
-  if (!modules) {
-    return (
-      <div className="st-qr">
-        <p className="st-muted">
-          This link holds too much to fit in a QR code. Shorten the description or credits for one, or share the link.
-        </p>
-      </div>
-    );
-  }
-
-  function download() {
-    if (!modules) return;
-    const link = document.createElement("a");
-    link.href = qrPng(modules);
-    link.download = `firstlight-${slug}-qr.png`;
-    link.click();
-    onDownload();
-  }
-
-  return (
-    <div className="st-qr">
-      <canvas ref={canvas} className="st-qr-code" role="img" aria-label="QR code for the release link" />
-      <div className="st-qr-text">
-        <p className="st-qr-title">Poster QR Badge</p>
-        <p className="st-muted">Opens this release page when scanned. Download a print-ready PNG.</p>
-        <button type="button" className="st-chip" onClick={download}>
-          <Download aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={2.25} />
-          Download QR PNG
-        </button>
-      </div>
-    </div>
-  );
 }
