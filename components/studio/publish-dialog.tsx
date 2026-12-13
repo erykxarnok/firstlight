@@ -5,6 +5,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Release } from "@/content/types";
 import { copyToClipboard } from "@/lib/clipboard";
 import { drawQr, qrModules, qrPng } from "@/lib/qr";
+import { CoverImage } from "../cover-image";
+import { GeneratedCover } from "../generated-cover";
 import { useToast } from "../toast";
 
 export type Published = {
@@ -75,7 +77,7 @@ export function PublishDialog({ published, onClose }: PublishDialogProps) {
           <div className="st-modal-head">
             <span className="st-live-badge">
               <span className="st-led" aria-hidden="true" />
-              Live
+              Live on Firstlight
             </span>
             <button type="button" onClick={() => dialog.current?.close()} aria-label="Close" className="st-close">
               <X aria-hidden="true" className="size-4" strokeWidth={2.25} />
@@ -85,10 +87,15 @@ export function PublishDialog({ published, onClose }: PublishDialogProps) {
           <h2 id="publish-title" className="st-modal-title">
             Your release page is live
           </h2>
-          <p id="publish-summary" className="st-modal-sub">
-            {published.release.title} — {published.release.artist}. Share the link, or download the QR code for posters
-            and stories.
-          </p>
+          <div id="publish-summary" className="st-pub-summary">
+            <span className="st-pub-thumb" aria-hidden="true">
+              <SummaryCover release={published.release} />
+            </span>
+            <span className="st-pub-text">
+              <span className="st-pub-title">{published.release.title}</span>
+              <span className="st-pub-artist">{published.release.artist}</span>
+            </span>
+          </div>
 
           <div className="st-url-row">
             <input
@@ -117,7 +124,7 @@ export function PublishDialog({ published, onClose }: PublishDialogProps) {
               {published.coverLeftOut ? (
                 <li>
                   Uploaded covers are too large to travel in a link, so other people see the page without it. Paste an
-                  image address or use the Cover Studio to share the cover too.
+                  image address to share the cover too.
                 </li>
               ) : null}
               {!published.saved ? (
@@ -129,11 +136,11 @@ export function PublishDialog({ published, onClose }: PublishDialogProps) {
           <div className="st-modal-actions">
             {/* A full page load, so the release page reads the link's #fragment fresh. */}
             <a href={published.url} className="st-publish">
-              Open Live Release Page
+              Open Release Page
               <ArrowRight aria-hidden="true" className="st-publish-arrow" strokeWidth={2.25} />
             </a>
             <button type="button" onClick={() => dialog.current?.close()} className="st-btn st-btn-light st-btn-block">
-              Back to Studio
+              Keep Editing
             </button>
           </div>
         </>
@@ -141,6 +148,23 @@ export function PublishDialog({ published, onClose }: PublishDialogProps) {
       {toast.element}
     </dialog>
   );
+}
+
+function SummaryCover({ release }: { release: Release }) {
+  if (release.artworkUrl) return <CoverImage src={release.artworkUrl} alt="" className="st-cover-media" />;
+  if (release.cover) {
+    return (
+      <GeneratedCover
+        recipe={release.cover}
+        framing="square"
+        title={release.title}
+        artist={release.artist}
+        kind={release.kind || (release.type === "film" ? "Short Film" : "Single")}
+        className="st-cover-media"
+      />
+    );
+  }
+  return <span className="st-pub-mono">FL</span>;
 }
 
 function QrPanel({ url, slug, onDownload }: { url: string; slug: string; onDownload: () => void }) {
@@ -174,7 +198,7 @@ function QrPanel({ url, slug, onDownload }: { url: string; slug: string; onDownl
     <div className="st-qr">
       <canvas ref={canvas} className="st-qr-code" role="img" aria-label="QR code for the release link" />
       <div className="st-qr-text">
-        <p className="st-qr-title">Poster QR code</p>
+        <p className="st-qr-title">Poster QR Badge</p>
         <p className="st-muted">Opens this release page when scanned. Download a print-ready PNG.</p>
         <button type="button" className="st-chip" onClick={download}>
           <Download aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={2.25} />

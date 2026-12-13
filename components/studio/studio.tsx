@@ -1,9 +1,10 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Eye, RotateCcw } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Eye, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import { FORMAT_PLATFORMS, type ReleaseType } from "@/content/types";
+import { copyToClipboard } from "@/lib/clipboard";
 import { normalizeUrl, parseVideo, releaseLink, releaseSlug, slugify, storeRelease } from "@/lib/release";
 import { getSavedStudio, saveStudio } from "@/lib/studio-draft";
 import {
@@ -11,18 +12,19 @@ import {
   createDraft,
   createStudio,
   draftHasContent,
+  draftSlug,
   draftToRelease,
+  previewRelease,
   sampleDraft,
   type Draft,
   type StudioState,
-  type Theme,
 } from "@/lib/studio-model";
 import { useToast } from "../toast";
 import { CoverCard } from "./cover-card";
 import { CreditsCard } from "./credits-card";
 import { DetailsCard } from "./details-card";
 import { LinksCard } from "./links-card";
-import { LiveLabel, PreviewSheet, StagePreview, ThemeToggle } from "./live-preview";
+import { LiveLabel, PreviewSheet, SlugPill, StagePreview } from "./live-preview";
 import { PublishDialog, type Published } from "./publish-dialog";
 import { FIELD_IDS, type CardProps, type Errors, type FieldKey } from "./studio-fields";
 import { VideoCard } from "./video-card";
@@ -75,7 +77,7 @@ export function Studio() {
 
   // ---------------------------------------------------------------- editing
 
-  const { format, theme } = studio;
+  const { format } = studio;
   const draft = studio.drafts[format];
   const formatName = FORMAT_CONFIG[format].name;
 
@@ -94,8 +96,6 @@ export function Studio() {
       return next;
     });
   }, []);
-
-  const setTheme = (next: Theme) => setStudio((current) => ({ ...current, theme: next }));
 
   function switchFormat(next: ReleaseType) {
     setStudio((current) => ({ ...current, format: next }));
@@ -151,8 +151,32 @@ export function Studio() {
     });
   }
 
+  // ---------------------------------------------------------------- link & full page
+
+  /** Copies the page's shareable link: the release travels inside it, so it works before publishing too. */
+  async function copyLink() {
+    if (!draft.title.trim() || !draft.creator.trim()) {
+      toast.show(format === "music" ? "Add a song title and artist to get a link" : "Add a film title and director to get a link");
+      return;
+    }
+    const release = draftToRelease(studio);
+    if (!release) return;
+    const url = new URL(await releaseLink(release), window.location.origin).toString();
+    toast.show((await copyToClipboard(url)) ? "Shareable link copied" : "Couldn’t copy. Publish to see the link");
+  }
+
+  /** Opens the release page as visitors will see it, from the draft as it is. */
+  async function openFullPage() {
+    const release = previewRelease(studio);
+    if (!release) return;
+    // A copy on this device keeps an uploaded cover, which is too large for the link.
+    storeRelease(release);
+    window.location.assign(await releaseLink(release));
+  }
+
   const cardProps: CardProps = { format, draft, update, errors, clearError, notify: toast.show, attempt };
   const slugValue = draft.slugEdited ? draft.slug : draft.title.trim() ? releaseSlug(draft.title) : "";
+  const slugText = `${host}/r/${draftSlug(draft)}`;
 
   return (
     <div className="st-root" data-format={format}>
@@ -162,9 +186,11 @@ export function Studio() {
       <header className="st-bar">
         <div className="st-bar-inner">
           <div className="st-bar-side">
-            <Link href="/" className="st-pill">
+            <Link href="/" className="st-pill st-pill-home" aria-label="Home">
               <ArrowLeft aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={2.25} />
-              Home
+              <span className="st-home-text" aria-hidden="true">
+                Home
+              </span>
             </Link>
             <span className="st-badge">
               <span className="st-led" aria-hidden="true" />
@@ -179,8 +205,8 @@ export function Studio() {
           </Link>
 
           <div className="st-bar-side">
-            <button type="button" className="st-pill st-pill-lime" onClick={fillSample}>
-              Fill Sample
+            <button type="button" className="st-pill st-pill-lime" onClick={fillSample} aria-label="Fill Sample">
+              <span className="st-sample-prefix">Fill </span>Sample
             </button>
             <button type="button" className="st-pill st-pill-reset" onClick={reset} aria-label={`Reset the ${formatName.toLowerCase()} draft`}>
               <RotateCcw aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={2.25} />
@@ -206,7 +232,7 @@ export function Studio() {
 
         <div className="st-split">
           <form noValidate onSubmit={publish} className="st-form" aria-label="Release details">
-            <fieldset className="st-card st-format">
+            <fieldset className="st-format">
               <legend className="sr-only">Release format</legend>
               <div className="st-format-grid">
                 {(["music", "film"] as const).map((option) => (
@@ -219,11 +245,7 @@ export function Studio() {
                       onChange={() => switchFormat(option)}
                       className="st-choice-input"
                     />
-                    <span className="st-format-icon" aria-hidden="true">
-                      {option === "music" ? <VinylMark /> : <FilmMark />}
-                    </span>
-                    <span className="st-format-label">{FORMAT_CONFIG[option].name}</span>
-                    <span className="st-format-dot" aria-hidden="true" />
+                    <span>{FORMAT_CONFIG[option].name}</span>
                   </label>
                 ))}
               </div>
@@ -263,6 +285,10 @@ export function Studio() {
                     update((d) => ({ ...d, slug: typed ? slugify(typed) : "", slugEdited: Boolean(typed) }));
                   }}
                 />
+                <button type="button" className="st-slug-copy" onClick={copyLink}>
+                  Copy
+                  <span className="sr-only"> the shareable link</span>
+                </button>
               </div>
               <button type="submit" className="st-publish">
                 Publish &amp; Get URL
@@ -275,9 +301,13 @@ export function Studio() {
             <div className="st-stage-frame">
               <div className="st-stage-toolbar">
                 <LiveLabel />
-                <ThemeToggle theme={theme} onChange={setTheme} name="studio-theme" />
+                <button type="button" className="st-full-btn" onClick={openFullPage}>
+                  Full Page
+                  <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={2.25} />
+                </button>
               </div>
               <StagePreview state={studio} />
+              <SlugPill text={slugText} onCopy={copyLink} className="st-slug-pill st-stage-slug" />
             </div>
           </aside>
         </div>
@@ -288,31 +318,20 @@ export function Studio() {
         Live Preview
       </button>
 
-      <PreviewSheet state={studio} open={sheetOpen} onClose={() => setSheetOpen(false)} onTheme={setTheme} />
+      <PreviewSheet
+        state={studio}
+        open={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        slugText={slugText}
+        onCopy={copyLink}
+        toast={toast.element}
+        onFullPage={() => {
+          setSheetOpen(false);
+          void openFullPage();
+        }}
+      />
       <PublishDialog published={published} onClose={() => setPublished(null)} />
-      {published ? null : toast.element}
+      {published || sheetOpen ? null : toast.element}
     </div>
-  );
-}
-
-function VinylMark() {
-  return (
-    <svg className="st-format-vinyl" width="26" height="26" viewBox="0 0 36 36" fill="none">
-      <circle cx="18" cy="18" r="16" fill="#0C1A11" stroke="#C4FF3A" strokeOpacity="0.45" strokeWidth="1.3" />
-      <circle cx="18" cy="18" r="11.5" stroke="#C4FF3A" strokeOpacity="0.22" strokeWidth="0.9" />
-      <circle cx="18" cy="18" r="5" fill="#C4FF3A" />
-      <circle cx="18" cy="18" r="1.8" fill="#0C1A11" />
-    </svg>
-  );
-}
-
-function FilmMark() {
-  return (
-    <svg width="24" height="24" viewBox="0 0 36 36" fill="none">
-      <rect x="5" y="7" width="26" height="6" rx="2" fill="#C4FF3A" />
-      <path d="M10 7L13 13M17 7L20 13M24 7L27 13" stroke="#0C1A11" strokeWidth="1.6" />
-      <rect x="5" y="13.5" width="26" height="16" rx="3" fill="#0C1A11" stroke="#C4FF3A" strokeOpacity="0.55" strokeWidth="1.2" />
-      <polygon points="15.5,18 22.5,21.5 15.5,25" fill="#C4FF3A" />
-    </svg>
   );
 }

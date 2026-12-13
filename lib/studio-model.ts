@@ -14,7 +14,6 @@ import { normalizeUrl, parseVideo, releaseSlug, sanitizeRelease, youtubeThumbnai
  * Short Film keeps both. Drafts are plain data, saved in this browser as they change.
  */
 
-export type Theme = "dark" | "light";
 export type VideoLabel = "Watch Full Film" | "Official Trailer";
 export const VIDEO_LABELS: readonly VideoLabel[] = ["Watch Full Film", "Official Trailer"];
 
@@ -77,7 +76,6 @@ export interface Draft {
 
 export interface StudioState {
   format: ReleaseType;
-  theme: Theme;
   drafts: Record<ReleaseType, Draft>;
 }
 
@@ -173,7 +171,6 @@ export function sampleDraft(format: ReleaseType): Draft {
 
 export const createStudio = (format: ReleaseType = "music"): StudioState => ({
   format,
-  theme: "dark",
   drafts: { music: createDraft("music"), film: createDraft("film") },
 });
 
@@ -221,7 +218,7 @@ export function draftSlug(draft: Draft) {
 
 /** The release a draft publishes, checked the same way as one read from a link. */
 export function draftToRelease(state: StudioState): Release | null {
-  const { format, theme } = state;
+  const { format } = state;
   const draft = state.drafts[format];
   const cover = effectiveCover(draft);
   const video = parseVideo(draft.video);
@@ -247,7 +244,7 @@ export function draftToRelease(state: StudioState): Release | null {
     links,
     sample: draft.sample,
     videoNote: draft.sample ? draft.videoNote : "",
-    theme,
+    theme: "light",
     kind: draft.kind,
     genres: draft.genres,
     highlight: music ? draft.highlight : "",
@@ -349,7 +346,18 @@ export function restoreStudio(value: unknown): StudioState | null {
   const drafts = (raw.drafts && typeof raw.drafts === "object" ? raw.drafts : {}) as Record<string, unknown>;
   return {
     format: raw.format === "film" ? "film" : "music",
-    theme: raw.theme === "light" ? "light" : "dark",
     drafts: { music: restoreDraft(drafts.music, "music"), film: restoreDraft(drafts.film, "film") },
   };
+}
+
+/** The release a draft would publish, with stand-in words for a blank title or name: for previews. */
+export function previewRelease(state: StudioState): Release | null {
+  const music = state.format === "music";
+  const draft = state.drafts[state.format];
+  const filled: Draft = {
+    ...draft,
+    title: draft.title.trim() || (music ? "Untitled Song" : "Untitled Film"),
+    creator: draft.creator.trim() || (music ? "Artist" : "Director"),
+  };
+  return draftToRelease({ ...state, drafts: { ...state.drafts, [state.format]: filled } });
 }

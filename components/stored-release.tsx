@@ -79,7 +79,7 @@ export function StoredRelease({ slug }: { slug: string }) {
   // Before the browser has read the link: an empty page of the same shape.
   if (found === undefined) {
     return (
-      <div className="rv" data-theme="dark" aria-busy="true">
+      <div className="rv" aria-busy="true">
         <div className="rv-bar">
           <div className="rv-bar-inner h-[38px]" />
         </div>
