@@ -17,9 +17,13 @@ export const sampleRelease: Release = {
   title: "All the Blue Hills",
   artist: "Maren Holt",
   releaseDate: "27 November 2026",
+  kind: "Short Film",
+  runtime: "17",
+  genres: ["Drama", "Nature"],
   description:
     "In the last season before her tower closes, a fire lookout counts the blue hills back into the light, one dawn at a time. A 17-minute short, shot over twelve consecutive dawns, with an original score by Elias Vane.",
   artworkUrl: "/artwork/ridgelines.jpg",
+  framing: "still",
   artworkAlt:
     "Layered mountain ridges fading into a pale peach dawn sky, the nearest slope still in shadow.",
   artworkCredit: {
@@ -27,6 +31,7 @@ export const sampleRelease: Release = {
     href: "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429",
   },
   youtubeId: PLACEHOLDER_VIDEO,
+  videoLabel: "Official Trailer",
   videoTitle: "Placeholder trailer: Spring, an open movie by Blender Studio (YouTube video player)",
   videoNote: "Placeholder video: Spring by Blender Studio, shown until the official trailer is published.",
   credits: [

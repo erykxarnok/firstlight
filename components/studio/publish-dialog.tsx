@@ -1,9 +1,10 @@
 "use client";
 
-import { ArrowRight, Check, X } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ArrowRight, Check, Download, X } from "lucide-react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Release } from "@/content/types";
 import { copyToClipboard } from "@/lib/clipboard";
+import { drawQr, qrModules, qrPng } from "@/lib/qr";
 import { useToast } from "../toast";
 
 export type Published = {
@@ -21,7 +22,7 @@ type PublishDialogProps = {
   onClose: () => void;
 };
 
-/** "Your Release Page Is Live": shown as a modal dialog after Publish. */
+/** "Your release page is live": shown as a modal dialog after Publish. */
 export function PublishDialog({ published, onClose }: PublishDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const toast = useToast();
@@ -67,83 +68,119 @@ export function PublishDialog({ published, onClose }: PublishDialogProps) {
         // A click on the backdrop lands on the dialog element itself.
         if (event.target === event.currentTarget) event.currentTarget.close();
       }}
-      className="m-auto w-[calc(100%-32px)] max-w-110 rounded-[32px] border border-white/85 bg-stone p-6 text-forest shadow-[0_32px_80px_rgb(19_34_21/0.28)] backdrop:bg-forest/48 backdrop:backdrop-blur-[6px] open:animate-fade-in sm:p-7"
+      className="st-modal"
     >
       {published ? (
         <>
-          <div className="flex items-center justify-between">
-            <span className="badge bg-lime">
-              <span className="size-[7px] rounded-full bg-forest" aria-hidden="true" />
+          <div className="st-modal-head">
+            <span className="st-live-badge">
+              <span className="st-led" aria-hidden="true" />
               Live
             </span>
-            <button
-              type="button"
-              onClick={() => dialog.current?.close()}
-              aria-label="Close"
-              className="btn-pill h-[34px] px-3"
-            >
-              <X aria-hidden="true" className="size-4 shrink-0" strokeWidth={2.25} />
+            <button type="button" onClick={() => dialog.current?.close()} aria-label="Close" className="st-close">
+              <X aria-hidden="true" className="size-4" strokeWidth={2.25} />
             </button>
           </div>
 
-          <h2 id="publish-title" className="mt-[18px] text-[26px] leading-[1.1] font-extrabold tracking-[-0.03em]">
-            Your Release Page Is Live
+          <h2 id="publish-title" className="st-modal-title">
+            Your release page is live
           </h2>
-          <p id="publish-summary" className="mt-1.5 text-[13.5px] font-medium text-forest-muted">
-            {published.release.title} — {published.release.artist}. Share this link anywhere.
+          <p id="publish-summary" className="st-modal-sub">
+            {published.release.title} — {published.release.artist}. Share the link, or download the QR code for posters
+            and stories.
           </p>
 
-          <div className="mt-[18px] flex items-center gap-2 rounded-2xl border border-forest/11 bg-white py-1.5 pr-1.5 pl-3.5 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-forest">
+          <div className="st-url-row">
             <input
               readOnly
               value={published.url}
               aria-label="Release link"
               onFocus={(event) => event.currentTarget.select()}
-              className="min-w-0 flex-1 bg-transparent font-mono text-[12.5px] font-semibold text-forest outline-none"
+              className="st-url-input"
             />
-            <button type="button" onClick={copy} className="btn-pill btn-pill-lime h-[34px]">
+            <button type="button" onClick={copy} className="st-btn st-btn-dark st-btn-sm">
               {copied ? (
                 <>
                   Copied
                   <Check aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={3} />
                 </>
               ) : (
-                "Copy Link"
+                "Copy URL"
               )}
             </button>
           </div>
 
+          <QrPanel url={published.url} slug={published.release.slug} onDownload={() => toast.show("QR code downloaded")} />
+
           {published.coverLeftOut || !published.saved ? (
-            <ul className="mt-3 flex flex-col gap-1.5 text-[12.5px] leading-normal font-medium text-forest-muted">
+            <ul className="st-modal-notes">
               {published.coverLeftOut ? (
                 <li>
-                  Uploaded covers are too large to travel in a link, so other people see the page
-                  without it. Paste an image address to share the cover too.
+                  Uploaded covers are too large to travel in a link, so other people see the page without it. Paste an
+                  image address or use the Cover Studio to share the cover too.
                 </li>
               ) : null}
               {!published.saved ? (
-                <li>This browser didn&apos;t keep a copy, but the link above still holds the whole page.</li>
+                <li>This browser didn’t keep a copy, but the link above still holds the whole page.</li>
               ) : null}
             </ul>
           ) : null}
 
-          <div className="mt-5 flex flex-col gap-2.5">
+          <div className="st-modal-actions">
             {/* A full page load, so the release page reads the link's #fragment fresh. */}
-            <a href={published.url} className="btn-primary">
-              Open Release Page
-              <ArrowRight aria-hidden="true" className="size-4 shrink-0" strokeWidth={2.25} />
+            <a href={published.url} className="st-publish">
+              Open Live Release Page
+              <ArrowRight aria-hidden="true" className="st-publish-arrow" strokeWidth={2.25} />
             </a>
-            <button
-              type="button"
-              onClick={() => dialog.current?.close()}
-              className="h-[46px] w-full rounded-full text-[13.5px] font-bold text-forest-muted transition-colors hover:bg-forest/6 hover:text-forest"
-            >
-              Edit Details
+            <button type="button" onClick={() => dialog.current?.close()} className="st-btn st-btn-light st-btn-block">
+              Back to Studio
             </button>
           </div>
         </>
       ) : null}
       {toast.element}
     </dialog>
+  );
+}
+
+function QrPanel({ url, slug, onDownload }: { url: string; slug: string; onDownload: () => void }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const modules = useMemo(() => qrModules(url), [url]);
+
+  useEffect(() => {
+    if (canvas.current && modules) drawQr(canvas.current, modules, 4);
+  }, [modules]);
+
+  if (!modules) {
+    return (
+      <div className="st-qr">
+        <p className="st-muted">
+          This link holds too much to fit in a QR code. Shorten the description or credits for one, or share the link.
+        </p>
+      </div>
+    );
+  }
+
+  function download() {
+    if (!modules) return;
+    const link = document.createElement("a");
+    link.href = qrPng(modules);
+    link.download = `firstlight-${slug}-qr.png`;
+    link.click();
+    onDownload();
+  }
+
+  return (
+    <div className="st-qr">
+      <canvas ref={canvas} className="st-qr-code" role="img" aria-label="QR code for the release link" />
+      <div className="st-qr-text">
+        <p className="st-qr-title">Poster QR code</p>
+        <p className="st-muted">Opens this release page when scanned. Download a print-ready PNG.</p>
+        <button type="button" className="st-chip" onClick={download}>
+          <Download aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={2.25} />
+          Download QR PNG
+        </button>
+      </div>
+    </div>
   );
 }

@@ -1,12 +1,21 @@
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Sparkles } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { PLATFORMS, type Release } from "@/content/types";
-import { getTypeLabel, getVideoLabel, isPlaceholderLink, youtubeEmbedUrl } from "@/lib/release";
+import { PLATFORMS, type Framing, type Release } from "@/content/types";
+import {
+  SITE_NAME,
+  getFormatLine,
+  getFraming,
+  getTypeLabel,
+  getVideoLabel,
+  isPlaceholderLink,
+  vimeoEmbedUrl,
+  youtubeEmbedUrl,
+} from "@/lib/release";
 import { CoverImage } from "./cover-image";
+import { GeneratedCover } from "./generated-cover";
 import { PlatformIcon } from "./platform-icon";
-import { ShareButton } from "./share-button";
-import { SiteFooter } from "./site-footer";
+import { ReleaseShell } from "./release-shell";
 
 type ReleaseViewProps = {
   release: Release;
@@ -14,8 +23,9 @@ type ReleaseViewProps = {
   sharePath: string;
 };
 
-/** The public release page: the same layout for the sample and for Studio releases. */
+/** The public release page: the same layout for the samples and for Studio releases. */
 export function ReleaseView({ release, sharePath }: ReleaseViewProps) {
+  const music = release.type === "music";
   const links = PLATFORMS.flatMap(({ key, label }) => {
     const href = release.links[key];
     return href ? [{ key, label, href, demo: release.sample || isPlaceholderLink(href) }] : [];
@@ -23,59 +33,59 @@ export function ReleaseView({ release, sharePath }: ReleaseViewProps) {
   // Visited pages stay in the DOM (hidden) after navigating away, so IDs are
   // made unique per release rather than shared by every release page.
   const ids = `release-${release.slug}`;
-  const localArtwork = release.artworkUrl.startsWith("/");
-  const coverAlt = release.artworkAlt ?? `Cover artwork for ${release.title} by ${release.artist}`;
+  const framing = getFraming(release);
+  const specs = release.specs ?? {};
+  const specChips = [
+    specs.aspectRatio && `Aspect ${specs.aspectRatio}`,
+    specs.language && `Language: ${specs.language}`,
+    specs.studio && `Studio: ${specs.studio}`,
+    specs.pipeline && `Pipeline: ${specs.pipeline}`,
+  ].filter(Boolean) as string[];
+  const musicChips = music
+    ? ([release.duration && `Runtime ${release.duration}`, release.label && `Label: ${release.label}`].filter(Boolean) as string[])
+    : [];
+  const video = release.youtubeId
+    ? { src: youtubeEmbedUrl(release.youtubeId), provider: "YouTube" }
+    : release.vimeoId
+      ? { src: vimeoEmbedUrl(release.vimeoId), provider: "Vimeo" }
+      : null;
 
   return (
-    <div className="mx-auto max-w-170 animate-page-in px-4 pt-6 pb-14">
-      <header className="mb-4 flex flex-wrap items-center justify-between gap-2.5">
-        <Link href="/" className="btn-pill">
-          <ArrowLeft aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={2.25} />
-          Home
-        </Link>
-        <div className="flex items-center gap-2">
-          <Link href="/studio" className="btn-pill">
-            Create Yours
-          </Link>
-          <ShareButton
-            title={`${release.title} — ${release.artist}`}
-            text={release.description || `${getTypeLabel(release.type)} by ${release.artist}`}
-            path={sharePath}
-          />
-        </div>
-      </header>
-
-      <main>
-        <article className="sheet flex flex-col gap-6 p-5 sm:p-6">
-          <div>
-            <figure>
-              <div
-                className={`relative aspect-16/10 overflow-hidden rounded-[26px] border border-forest/10 ${
-                  release.artworkUrl ? "bg-forest" : "bg-linear-135 from-forest via-[#264823] via-55% to-lime-deep"
-                }`}
-              >
-                {localArtwork ? (
-                  <Image
-                    src={release.artworkUrl}
-                    alt={coverAlt}
-                    fill
-                    priority
-                    quality={85}
-                    sizes="(min-width: 42.5rem) 630px, calc(100vw - 74px)"
-                    className="object-cover"
-                  />
+    <ReleaseShell
+      theme={release.theme ?? "dark"}
+      share={{
+        title: `${release.title} — ${release.artist}`,
+        text: release.description || `${getTypeLabel(release.type)} by ${release.artist}`,
+        path: sharePath,
+      }}
+    >
+      <main className="rv-main">
+        <article className="rv-stack" aria-labelledby={`${ids}-title`}>
+          <section className="rv-card rv-hero">
+            <figure className="rv-figure">
+              <div className="rv-artifact">
+                {music ? (
+                  <div className="rv-vinyl">
+                    <div className="rv-record" aria-hidden="true">
+                      <div className="rv-record-spin" />
+                    </div>
+                    <div className="rv-sleeve">
+                      <ReleaseCover release={release} framing="square" sizes="232px" />
+                    </div>
+                  </div>
                 ) : (
-                  <CoverImage src={release.artworkUrl} alt={coverAlt} className="size-full object-cover" />
+                  <div className="rv-frame" data-framing={framing}>
+                    <ReleaseCover release={release} framing={framing} sizes={framing === "poster" ? "220px" : "(min-width: 600px) 540px, calc(100vw - 80px)"} />
+                    <span className="rv-mark rv-mark-tl" aria-hidden="true" />
+                    <span className="rv-mark rv-mark-tr" aria-hidden="true" />
+                    <span className="rv-mark rv-mark-bl" aria-hidden="true" />
+                    <span className="rv-mark rv-mark-br" aria-hidden="true" />
+                  </div>
                 )}
               </div>
-              {release.artworkCredit ? (
-                <figcaption className="mt-2 text-right text-xs font-medium text-forest-muted">
-                  <a
-                    href={release.artworkCredit.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline decoration-forest/30 underline-offset-3 hover:decoration-forest"
-                  >
+              {release.artworkCredit && release.artworkUrl ? (
+                <figcaption className="rv-credit-line">
+                  <a href={release.artworkCredit.href} target="_blank" rel="noopener noreferrer">
                     {release.artworkCredit.label}
                     <span className="sr-only"> (opens in a new tab)</span>
                   </a>
@@ -83,66 +93,133 @@ export function ReleaseView({ release, sharePath }: ReleaseViewProps) {
               ) : null}
             </figure>
 
-            <div className="mt-5">
-              <div className="flex flex-wrap items-center justify-between gap-2.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="badge bg-lime">{getTypeLabel(release.type)}</span>
-                  {release.sample ? <span className="badge border border-forest/20 bg-white/60">Sample</span> : null}
-                </div>
-                {release.releaseDate ? (
-                  <p className="text-[13px] font-semibold text-forest-muted">{release.releaseDate}</p>
-                ) : null}
+            <div className="rv-hero-text">
+              <div className="rv-badges">
+                <span className="rv-format">{getFormatLine(release)}</span>
+                {release.sample ? <span className="rv-sample">Sample</span> : null}
               </div>
-              <h1 className="mt-3 text-[32px] leading-[0.98] font-extrabold tracking-[-0.04em] text-balance break-words sm:text-[40px]">
+              <h1 id={`${ids}-title`} className="rv-title">
                 {release.title}
               </h1>
-              <p className="mt-2 text-base font-semibold text-forest-muted">{release.artist}</p>
-              {release.description ? (
-                <p className="mt-3.5 text-[15px] leading-[1.65] font-medium text-pretty whitespace-pre-line text-ink-soft">
-                  {release.description}
-                </p>
+              <p className="rv-byline">
+                {music ? null : "Directed by "}
+                <strong>{release.artist}</strong>
+              </p>
+              {release.genres?.length || musicChips.length ? (
+                <ul className="rv-pills rv-pills-center" aria-label="Details">
+                  {release.genres?.map((genre) => (
+                    <li key={genre} className="rv-mood">
+                      {genre}
+                    </li>
+                  ))}
+                  {musicChips.map((chip) => (
+                    <li key={chip} className="rv-meta">
+                      {chip}
+                    </li>
+                  ))}
+                </ul>
               ) : null}
+              {release.description ? <p className="rv-description">{release.description}</p> : null}
             </div>
-          </div>
+          </section>
 
-          {release.youtubeId ? (
-            <section aria-labelledby={`${ids}-video`}>
-              <h2 id={`${ids}-video`} className="section-label mb-2.5">
-                {getVideoLabel(release.type)}
+          {!music && release.laurels?.length ? (
+            <section className="rv-card rv-center" aria-labelledby={`${ids}-laurels`}>
+              <h2 id={`${ids}-laurels`} className="rv-kicker">
+                Selections &amp; Laurels
               </h2>
-              <div className="aspect-video overflow-hidden rounded-[22px] bg-forest shadow-video">
+              <ul className="rv-pills rv-pills-center">
+                {release.laurels.map((laurel) => (
+                  <li key={laurel} className="rv-laurel">
+                    <Sparkles aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={2.25} />
+                    {laurel}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {video ? (
+            <section className="rv-card rv-card-tight" aria-labelledby={`${ids}-video`}>
+              <h2 id={`${ids}-video`} className="rv-kicker">
+                {getVideoLabel(release)}
+              </h2>
+              <div className="rv-video">
                 <iframe
-                  src={youtubeEmbedUrl(release.youtubeId)}
-                  title={release.videoTitle ?? `${release.title} — ${release.artist} (YouTube video player)`}
+                  src={video.src}
+                  title={release.videoTitle ?? `${release.title} — ${release.artist} (${video.provider} video player)`}
                   loading="lazy"
                   referrerPolicy="strict-origin-when-cross-origin"
                   allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
-                  className="block size-full border-0"
                 />
               </div>
-              {release.videoNote ? (
-                <p className="mt-2.5 text-[12.5px] font-medium text-forest-muted">{release.videoNote}</p>
+              {release.videoNote ? <p className="rv-note">{release.videoNote}</p> : null}
+            </section>
+          ) : null}
+
+          {music && release.highlight ? (
+            <section className="rv-card rv-center" aria-labelledby={`${ids}-lyric`}>
+              <h2 id={`${ids}-lyric`} className="rv-kicker">
+                Lyric Highlight
+              </h2>
+              <blockquote className="rv-lyric">“{release.highlight}”</blockquote>
+            </section>
+          ) : null}
+
+          {!music && (release.note || specChips.length) ? (
+            <section className="rv-card" aria-labelledby={`${ids}-note`}>
+              <h2 id={`${ids}-note`} className="rv-kicker">
+                {release.note ? "Director’s Note" : "Tech Specs"}
+              </h2>
+              {release.note ? <p className="rv-prose">{release.note}</p> : null}
+              {specChips.length ? (
+                <ul className="rv-pills" aria-label="Tech specs">
+                  {specChips.map((chip) => (
+                    <li key={chip} className="rv-meta">
+                      {chip}
+                    </li>
+                  ))}
+                </ul>
               ) : null}
             </section>
           ) : null}
 
-          {links.length ? (
-            <section aria-labelledby={`${ids}-links`}>
-              <h2 id={`${ids}-links`} className="section-label mb-2.5">
-                Listen &amp; Watch
+          {music && release.tracks?.length ? (
+            <section className="rv-card" aria-labelledby={`${ids}-tracks`}>
+              <h2 id={`${ids}-tracks`} className="rv-kicker">
+                Tracklist
               </h2>
-              <ul className="flex flex-col gap-2.5">
+              <ol className="rv-tracks">
+                {release.tracks.map((track, index) => (
+                  <li key={`${track.title}-${index}`} className="rv-track">
+                    <span className="rv-track-num" aria-hidden="true">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span className="rv-track-title">{track.title}</span>
+                    {track.duration ? <span className="rv-track-time">{track.duration}</span> : null}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ) : null}
+
+          {links.length ? (
+            <section className="rv-card" aria-labelledby={`${ids}-links`}>
+              <h2 id={`${ids}-links`} className="rv-kicker">
+                {music ? "Listen & Connect" : "Watch & Connect"}
+              </h2>
+              <ul className="rv-links">
                 {links.map((link) => (
                   <li key={link.key}>
-                    <a href={link.href} target="_blank" rel="noopener noreferrer" className="link-row group">
-                      <span className="flex min-w-0 items-center gap-3">
-                        <span className="link-icon">
+                    <a href={link.href} target="_blank" rel="noopener noreferrer" className="rv-link">
+                      <span className="rv-link-main">
+                        <span className="rv-link-icon">
                           <PlatformIcon platform={link.key} />
                         </span>
-                        <span className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
-                          <span>{link.label}</span>
-                          {link.demo ? <span className="demo-tag">Demo</span> : null}
+                        <span className="rv-link-text">
+                          <span className="rv-link-label">{link.label}</span>
+                          {link.demo ? <span className="rv-demo">Demo</span> : null}
                         </span>
                       </span>
                       <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" strokeWidth={2.25} />
@@ -152,26 +229,21 @@ export function ReleaseView({ release, sharePath }: ReleaseViewProps) {
                 ))}
               </ul>
               {links.some((link) => link.demo) ? (
-                <p className="mt-2.5 text-[12.5px] font-medium text-forest-muted">
-                  Demo links are placeholders, not this release&apos;s real pages.
-                </p>
+                <p className="rv-note">Demo links are placeholders, not this release’s real pages.</p>
               ) : null}
             </section>
           ) : null}
 
           {release.credits.length ? (
-            <section aria-labelledby={`${ids}-credits`}>
-              <h2 id={`${ids}-credits`} className="section-label mb-2.5">
+            <section className="rv-card" aria-labelledby={`${ids}-credits`}>
+              <h2 id={`${ids}-credits`} className="rv-kicker">
                 Production Credits
               </h2>
-              <dl className="rounded-[22px] border border-forest/8 bg-white px-5 py-1.5">
+              <dl className="rv-credits">
                 {release.credits.map((credit, index) => (
-                  <div
-                    key={`${credit.role}-${index}`}
-                    className="flex items-baseline justify-between gap-4 border-b border-forest/8 py-[13px] text-sm last:border-b-0"
-                  >
-                    <dt className="font-medium text-forest-muted">{credit.role}</dt>
-                    <dd className="text-right font-bold">{credit.name}</dd>
+                  <div key={`${credit.role}-${index}`} className="rv-credit">
+                    <dt>{credit.role}</dt>
+                    <dd>{credit.name}</dd>
                   </div>
                 ))}
               </dl>
@@ -180,7 +252,37 @@ export function ReleaseView({ release, sharePath }: ReleaseViewProps) {
         </article>
       </main>
 
-      <SiteFooter />
-    </div>
+      <footer className="rv-footer">
+        <p className="rv-footer-mark">Presented on {SITE_NAME}</p>
+        <Link href="/studio" className="rv-footer-link">
+          Create a release page
+          <ArrowRight aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={2.25} />
+        </Link>
+      </footer>
+    </ReleaseShell>
   );
 }
+
+/** The cover: a file in /public, any image address, or a cover drawn from its recipe. */
+function ReleaseCover({ release, framing, sizes }: { release: Release; framing: Framing; sizes: string }) {
+  const alt = release.artworkAlt ?? `Cover artwork for ${release.title} by ${release.artist}`;
+  if (release.artworkUrl.startsWith("/")) {
+    return <Image src={release.artworkUrl} alt={alt} fill priority quality={85} sizes={sizes} className="rv-cover-media" />;
+  }
+  if (release.artworkUrl) return <CoverImage src={release.artworkUrl} alt={alt} className="rv-cover-media" />;
+  if (release.cover) {
+    return (
+      <GeneratedCover
+        recipe={release.cover}
+        framing={framing}
+        title={release.title}
+        artist={release.artist}
+        kind={release.kind || (release.type === "film" ? "Short Film" : "Single")}
+        alt={alt}
+        className="rv-cover-media"
+      />
+    );
+  }
+  return null;
+}
+
