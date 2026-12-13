@@ -1,9 +1,8 @@
 import { ArrowRight, ArrowUpRight, Sparkles } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import { SiteFooter } from "./message-page";
 import { PLATFORMS, type Framing, type Release } from "@/content/types";
 import {
-  SITE_NAME,
   getFormatLine,
   getFraming,
   getTypeLabel,
@@ -278,14 +277,7 @@ export function ReleaseView({ release, sharePath }: ReleaseViewProps) {
         </article>
       </main>
 
-      <footer className="rv-footer">
-        <span>Built with {SITE_NAME}</span>
-        <span aria-hidden="true">·</span>
-        <Link href="/studio" className="rv-footer-link">
-          Create a release page
-          <ArrowRight aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={2.25} />
-        </Link>
-      </footer>
+      <SiteFooter />
     </ReleaseShell>
   );
 }

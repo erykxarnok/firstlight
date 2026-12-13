@@ -1,5 +1,6 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import { BrandMark } from "./brand-mark";
 import type { ReactNode } from "react";
 import { ShareButton } from "./share-button";
 
@@ -19,11 +20,7 @@ export function ReleaseShell({ share, children }: ReleaseShellProps) {
             <ArrowLeft aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={2.25} />
             Studio
           </Link>
-          <Link href="/" className="rv-wordmark" aria-label="FIRSTLIGHT home">
-            <span className="rv-word-first">First</span>
-            <span className="rv-word-light">Light</span>
-            <span className="rv-beam" aria-hidden="true" />
-          </Link>
+          <BrandMark />
           <div className="rv-bar-end">
             <ShareButton {...share} className="rv-pill rv-pill-sage" />
           </div>

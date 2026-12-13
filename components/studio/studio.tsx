@@ -2,6 +2,7 @@
 
 import { ArrowLeft, ArrowRight, ArrowUpRight, Eye, RotateCcw } from "lucide-react";
 import Link from "next/link";
+import { BrandMark } from "@/components/brand-mark";
 import { useCallback, useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import { FORMAT_PLATFORMS, type ReleaseType } from "@/content/types";
 import { copyToClipboard } from "@/lib/clipboard";
@@ -198,11 +199,7 @@ export function Studio() {
             </span>
           </div>
 
-          <Link href="/" className="st-wordmark" aria-label="FIRSTLIGHT home">
-            <span className="st-word-first">First</span>
-            <span className="st-word-light">Light</span>
-            <span aria-hidden="true" className="st-wordmark-beam" />
-          </Link>
+          <BrandMark />
 
           <div className="st-bar-side">
             <button type="button" className="st-pill st-pill-lime" onClick={fillSample} aria-label="Fill Sample">

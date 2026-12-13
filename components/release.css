@@ -114,57 +114,9 @@
   background: #dcf4a6;
 }
 
-.rv-wordmark {
-  position: relative;
-  display: inline-flex;
-  align-items: baseline;
-  padding: 4px 2px 6px;
-  border-radius: 8px;
-  font-size: 0.94rem;
-  line-height: 1;
-  text-transform: uppercase;
-  white-space: nowrap;
-  transition: transform 0.24s var(--rv-ease);
-}
-
-.rv-wordmark:hover {
-  transform: translateY(-1px);
-}
-
-.rv-word-first {
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.rv-word-light {
-  margin-left: 0.1em;
-  font-weight: 300;
-  letter-spacing: 0.28em;
-  opacity: 0.86;
-}
-
-.rv-beam {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: 34%;
-  height: 1.5px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, rgb(196 255 58 / 0), var(--rv-lime), rgb(196 255 58 / 0));
-  transform: translateX(-50%);
-  transition: width 0.3s var(--rv-ease);
-}
-
-.rv-wordmark:hover .rv-beam {
-  width: 100%;
-}
-
 @media (max-width: 400px) {
   .rv-bar {
     padding-inline: 12px;
-  }
-  .rv-wordmark {
-    font-size: 0.78rem;
   }
   .rv-pill {
     padding: 0 11px;
@@ -943,6 +895,29 @@
   font-size: 0.72rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+}
+
+.rv-message {
+  max-width: 680px;
+  min-height: calc(100dvh - 220px);
+}
+
+.rv-message-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.rv-mono-hash {
+  font-family: var(--rv-mono);
+  font-weight: 600;
+  color: var(--rv-ink);
+}
+
+.rv-footer-built {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .rv-footer-link {

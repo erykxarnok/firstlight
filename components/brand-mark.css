@@ -1,0 +1,174 @@
+/* ----------------------------------------------------------------------------
+   The FIRSTLIGHT wordmark shared by every page but the home page, which draws
+   the same mark larger (see .home-wordmark in components/home/home.css).
+   ------------------------------------------------------------------------- */
+
+.fl-mark {
+  --fl-mark-ink: #13281a;
+  --fl-mark-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  /* The left padding balances the letter spacing after the last letter; the
+     bottom padding leaves room for the beam. */
+  padding: 4px 0 8px 0.16em;
+  border-radius: 8px;
+  color: var(--fl-mark-ink);
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: transform 0.38s var(--fl-mark-ease);
+}
+
+.fl-mark-bar {
+  font-size: clamp(0.9rem, 1.45vw, 1.12rem);
+}
+
+.fl-mark-small {
+  font-size: 0.8rem;
+}
+
+.fl-mark-first,
+.fl-mark-light {
+  display: inline-block;
+  transition:
+    letter-spacing 0.42s var(--fl-mark-ease),
+    background-position 0.8s var(--fl-mark-ease),
+    filter 0.36s var(--fl-mark-ease);
+}
+
+/* FIRST: anchored, in Syne. */
+.fl-mark-first {
+  font-family: var(--font-syne), var(--font-jakarta), system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+/* LIGHT: sculpted wide, in Unbounded, with first light passing over it now and then. */
+.fl-mark-light {
+  margin-left: 0.08em;
+  font-family: var(--font-unbounded), var(--font-syne), system-ui, sans-serif;
+  font-size: 0.88em;
+  font-weight: 200;
+  letter-spacing: 0.22em;
+  background-image: linear-gradient(112deg, #13281a 0%, #13281a 39%, #68bd12 49%, #c8ff45 52%, #13281a 61%, #13281a 100%);
+  background-size: 280% 100%;
+  background-position: 125% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 -1px 0 rgb(255 255 255 / 0.72)) drop-shadow(0 3px 10px rgb(185 255 30 / 0.34));
+  animation: fl-mark-first-light 5.4s var(--fl-mark-ease) 0.55s infinite;
+}
+
+/* The thin beam under the wordmark; it opens to full width on hover. */
+.fl-mark-beam {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 36%;
+  height: 1.5px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgb(185 255 30 / 0) 0%,
+    rgb(130 214 18 / 0.78) 28%,
+    #b9ff1e 50%,
+    rgb(130 214 18 / 0.78) 72%,
+    rgb(185 255 30 / 0) 100%
+  );
+  opacity: 0.48;
+  transform: translateX(-50%);
+  pointer-events: none;
+  transition:
+    width 0.48s var(--fl-mark-ease),
+    opacity 0.36s var(--fl-mark-ease),
+    box-shadow 0.36s var(--fl-mark-ease);
+}
+
+@media (hover: hover) {
+  .fl-mark:hover {
+    transform: translateY(-1px);
+  }
+
+  .fl-mark:hover .fl-mark-light {
+    letter-spacing: 0.26em;
+    background-position: -35% 0;
+    filter: drop-shadow(0 -1px 0 rgb(255 255 255 / 0.85)) drop-shadow(0 3px 14px rgb(185 255 30 / 0.62));
+    animation: none;
+  }
+
+  .fl-mark:hover .fl-mark-beam {
+    width: 100%;
+    opacity: 1;
+    box-shadow: 0 0 14px rgb(185 255 30 / 0.72);
+  }
+}
+
+.fl-mark:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.fl-mark:focus-visible {
+  outline: 2px solid var(--fl-mark-ink);
+  outline-offset: 3px;
+}
+
+/* Touch screens: a full-size target. */
+@media (pointer: coarse) {
+  .fl-mark {
+    min-height: 44px;
+    align-items: center;
+  }
+}
+
+/* Phones: smaller, so the pills beside it still fit. */
+@media (max-width: 520px) {
+  .fl-mark-bar {
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .fl-mark-bar {
+    font-size: 0.72rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fl-mark,
+  .fl-mark-first,
+  .fl-mark-light,
+  .fl-mark-beam {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Text painted through a gradient disappears when the system forces its own colours. */
+@media (forced-colors: active) {
+  .fl-mark-light {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    filter: none;
+  }
+
+  .fl-mark-beam {
+    background: CanvasText;
+    box-shadow: none;
+  }
+}
+
+@keyframes fl-mark-first-light {
+  0%,
+  54% {
+    background-position: 125% 0;
+  }
+
+  84%,
+  100% {
+    background-position: -35% 0;
+  }
+}

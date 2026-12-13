@@ -1,12 +1,11 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 import { useMemo, useSyncExternalStore } from "react";
 import type { Release } from "@/content/types";
 import { decodeCompressedRelease, decodeRelease, readStoredReleases, releasePath } from "@/lib/release";
 import { ReleaseView } from "./release-view";
-import { SiteFooter } from "./site-footer";
+import { BrandMark } from "./brand-mark";
+import { MessagePage } from "./message-page";
 
 /** What the link's #fragment holds, once read. */
 type LinkState = { status: "server" } | { status: "reading" } | { status: "read"; hash: string; release: Release | null };
@@ -81,7 +80,11 @@ export function StoredRelease({ slug }: { slug: string }) {
     return (
       <div className="rv" aria-busy="true">
         <div className="rv-bar">
-          <div className="rv-bar-inner h-[38px]" />
+          <div className="rv-bar-inner">
+            <span aria-hidden="true" />
+            <BrandMark />
+            <span aria-hidden="true" />
+          </div>
         </div>
         <main className="rv-main">
           <div className="rv-card h-[420px]" />
@@ -93,34 +96,19 @@ export function StoredRelease({ slug }: { slug: string }) {
 
   if (found === null) {
     return (
-      <div className="mx-auto max-w-170 animate-page-in px-4 pt-6 pb-14">
-        <header className="mb-4">
-          <Link href="/" className="btn-pill">
-            <ArrowLeft aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={2.25} />
-            Home
-          </Link>
-        </header>
-        <main className="sheet p-7 sm:p-9">
-          <p className="section-label">Release not found</p>
-          <h1 className="mt-3 text-[32px] leading-[1.05] font-extrabold tracking-[-0.04em]">
-            This link has no release in it.
-          </h1>
-          <p className="mt-3 max-w-md text-[15px] leading-[1.6] font-medium text-ink-soft">
-            Release pages made in the Studio travel inside their link. Open the full link you were
-            sent, including everything after the <span className="font-mono font-semibold">#</span>,
-            or make a new page.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-2">
-            <Link href="/studio" className="btn-pill btn-pill-dark">
-              Open Studio
-            </Link>
-            <Link href="/r/all-the-blue-hills" className="btn-pill">
-              See the sample
-            </Link>
-          </div>
-        </main>
-        <SiteFooter />
-      </div>
+      <MessagePage
+        label="Release not found"
+        title="This link has no release in it."
+        actions={[
+          { href: "/studio", label: "Open Studio", primary: true },
+          { href: "/r/all-the-blue-hills", label: "See the sample" },
+        ]}
+      >
+        <p>
+          Release pages made in the Studio travel inside their link. Open the full link you were sent,
+          including everything after the <span className="rv-mono-hash">#</span>, or make a new page.
+        </p>
+      </MessagePage>
     );
   }
 

@@ -208,61 +208,8 @@
   .st-badge {
     height: 44px;
   }
-  .st-wordmark {
-    min-height: 44px;
-    align-items: center;
-  }
   .st-pill-reset {
     min-width: 44px;
-  }
-}
-
-/* The wordmark: a heavy FIRST, a light, wide LIGHT, and a lime beam */
-.st-wordmark {
-  position: relative;
-  display: inline-flex;
-  align-items: baseline;
-  padding: 4px 2px 6px;
-  border-radius: 8px;
-  color: var(--st-ink);
-  font-size: clamp(0.84rem, 1.35vw, 1.08rem);
-  line-height: 1;
-  text-transform: uppercase;
-  white-space: nowrap;
-  transition: transform 0.24s var(--st-ease);
-}
-
-.st-word-first {
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.st-word-light {
-  margin-left: 0.1em;
-  font-weight: 300;
-  letter-spacing: 0.28em;
-  opacity: 0.86;
-}
-
-.st-wordmark-beam {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: 34%;
-  height: 1.5px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, rgb(196 255 58 / 0), var(--st-lime), rgb(196 255 58 / 0));
-  opacity: 0.85;
-  transform: translateX(-50%);
-  transition: width 0.3s var(--st-ease);
-}
-
-@media (hover: hover) {
-  .st-wordmark:hover {
-    transform: translateY(-1px);
-  }
-  .st-wordmark:hover .st-wordmark-beam {
-    width: 100%;
   }
 }
 
@@ -289,9 +236,6 @@
   .st-bar-side {
     gap: 6px;
   }
-  .st-wordmark {
-    font-size: 0.78rem;
-  }
   .st-sample-prefix {
     display: none;
   }
@@ -302,8 +246,16 @@
 }
 
 @media (max-width: 400px) {
-  .st-wordmark {
-    font-size: 0.72rem;
+  .st-bar-inner,
+  .st-bar-side {
+    gap: 4px;
+  }
+  /* The wide-spaced wordmark needs the room to stay in the true centre. */
+  .st-bar .fl-mark-bar {
+    font-size: 0.62rem;
+  }
+  .st-pill-lime {
+    padding: 0 9px;
   }
   .st-home-text {
     display: none;

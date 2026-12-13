@@ -177,7 +177,9 @@ Each screen has its own palette and styles:
 
 - **Home**: [`components/home/home.css`](components/home/home.css), with classes starting `home-`. The sculpture's shape and resting pose are in [`components/home/sculpture-geometry.ts`](components/home/sculpture-geometry.ts), which both the canvas and the social card use.
 - **Studio**: [`components/studio/studio.css`](components/studio/studio.css), with classes starting `st-`. Its tokens (obsidian `#0c1a11`, lime `#c4ff3a` and the stone canvas) are at the top.
-- **Release page**: [`components/release.css`](components/release.css), with classes starting `rv-`. Its Alabaster palette is a set of variables at the top.
+- **Release page**, plus the 404 and "release not found" pages: [`components/release.css`](components/release.css), with classes starting `rv-`. Its Alabaster palette is a set of variables at the top.
+
+The FIRSTLIGHT wordmark in every page's top bar and footer is one component, [`components/brand-mark.tsx`](components/brand-mark.tsx), styled in [`components/brand-mark.css`](components/brand-mark.css) to match the home page's.
 
 Generated covers are drawn in [`lib/cover-art.ts`](lib/cover-art.ts).
 
@@ -202,6 +204,8 @@ components/
     publish-dialog.tsx    The "live" dialog with the link and QR code
     studio-fields.tsx     Shared field, error and radio-chip pieces
     studio.css
+  brand-mark.tsx          The FIRSTLIGHT wordmark used in every top bar and footer
+  message-page.tsx        The 404 and "release not found" pages, and the shared footer
   release-shell.tsx       The release page's top bar
   release-view.tsx        The release page layout
   release.css
